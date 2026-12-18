@@ -129,6 +129,19 @@ try {
     </section>
   )}
 
+  <!-- Recently Viewed (client-rendered from localStorage) -->
+  <section class="section" id="recently-viewed-section" style="display:none;">
+    <div class="container">
+      <div class="section-header">
+        <div>
+          <h2 class="section-title">Recently Viewed</h2>
+          <p class="section-subtitle">Pick up where you left off</p>
+        </div>
+      </div>
+      <div id="recently-viewed-grid" class="product-grid"></div>
+    </div>
+  </section>
+
   <Newsletter />
 
   <!-- CTA Banner -->
@@ -150,6 +163,49 @@ try {
     </div>
   </section>
 </Layout>
+
+<script>
+  async function loadRecentlyViewed() {
+    try {
+      const slugs: string[] = JSON.parse(localStorage.getItem('recentlyViewed') || '[]');
+      if (slugs.length === 0) return;
+
+      const section = document.getElementById('recently-viewed-section');
+      const grid = document.getElementById('recently-viewed-grid');
+      if (!section || !grid) return;
+
+      const products = await Promise.all(
+        slugs.slice(0, 4).map(async (slug) => {
+          const res = await fetch(`/api/products/${slug}`);
+          return res.ok ? res.json() : null;
+        })
+      );
+
+      const valid = products.filter(Boolean);
+      if (valid.length === 0) return;
+
+      grid.innerHTML = valid.map((p: any) => `
+        <article class="product-card animate-fade-in-up">
+          <a href="/products/${p.slug}" class="product-card-link">
+            <div class="product-card-image" style="aspect-ratio:4/3;overflow:hidden;background:var(--gradient-card);position:relative;">
+              <img src="${p.imageUrl}" alt="${p.name}" style="width:100%;height:100%;object-fit:cover;" onerror="this.style.display='none'">
+            </div>
+            <div style="padding:1rem 1.25rem 1.25rem;">
+              <span style="font-size:0.75rem;color:var(--accent-light);font-weight:500;text-transform:uppercase;letter-spacing:0.05em;">${p.categoryName}</span>
+              <h3 style="font-size:1rem;font-weight:600;margin:0.35rem 0 0.5rem;line-height:1.3;">${p.name}</h3>
+              <span class="price" style="font-size:1.1rem;">$${Number(p.price).toFixed(2)}</span>
+            </div>
+          </a>
+        </article>
+      `).join('');
+
+      section.style.display = 'block';
+    } catch {}
+  }
+
+  loadRecentlyViewed();
+  document.addEventListener('astro:page-load', loadRecentlyViewed);
+</script>
 
 <style>
   .section {

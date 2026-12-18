@@ -219,6 +219,17 @@ const discount = product.compareAtPrice
       const quantity = parseInt(qtyInput.value);
       (window as any).addToCart(productId, quantity);
     });
+
+    // Track recently viewed
+    const currentSlug = window.location.pathname.split('/products/')[1];
+    if (currentSlug) {
+      try {
+        let recent: string[] = JSON.parse(localStorage.getItem('recentlyViewed') || '[]');
+        recent = recent.filter(s => s !== currentSlug);
+        recent.unshift(currentSlug);
+        localStorage.setItem('recentlyViewed', JSON.stringify(recent.slice(0, 10)));
+      } catch {}
+    }
   </script>
 </Layout>
 
