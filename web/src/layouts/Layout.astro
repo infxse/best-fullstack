@@ -3,6 +3,7 @@ import '../styles/global.css';
 import Navbar from '../components/Navbar.astro';
 import Footer from '../components/Footer.astro';
 import { shop } from '../lib/shop.config';
+import { ClientRouter } from 'astro:transitions';
 
 interface Props {
   title?: string;
@@ -20,10 +21,11 @@ const { title = `${shop.name} — Premium Shop`, description = shop.description 
     <meta name="description" content={description} />
     <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
     <title>{title}</title>
+    <ClientRouter />
   </head>
   <body>
-    <Navbar />
-    <main>
+    <Navbar transition:persist />
+    <main transition:animate="fade">
       <slot />
     </main>
     <Footer />
@@ -245,9 +247,15 @@ const { title = `${shop.name} — Premium Shop`, description = shop.description 
         document.body.style.overflow = '';
       }
 
-      document.getElementById('cart-close')?.addEventListener('click', closeCart);
-      document.getElementById('cart-drawer-backdrop')?.addEventListener('click', closeCart);
-      document.getElementById('cart-toggle')?.addEventListener('click', openCart);
+      function initListeners() {
+        document.getElementById('cart-close')?.addEventListener('click', closeCart);
+        document.getElementById('cart-drawer-backdrop')?.addEventListener('click', closeCart);
+        document.getElementById('cart-toggle')?.addEventListener('click', openCart);
+        document.getElementById('quick-view-close')?.addEventListener('click', closeQuickView);
+        document.getElementById('quick-view-backdrop')?.addEventListener('click', closeQuickView);
+      }
+
+      initListeners();
 
       // Quick View
       async function quickView(slug: string) {
@@ -313,8 +321,6 @@ const { title = `${shop.name} — Premium Shop`, description = shop.description 
         document.body.style.overflow = '';
       }
 
-      document.getElementById('quick-view-close')?.addEventListener('click', closeQuickView);
-      document.getElementById('quick-view-backdrop')?.addEventListener('click', closeQuickView);
       document.addEventListener('keydown', (e) => {
         if (e.key === 'Escape') closeQuickView();
       });
@@ -361,6 +367,14 @@ const { title = `${shop.name} — Premium Shop`, description = shop.description 
 
       // Load cart on page load
       if (cartState.cartId) fetchCart();
+
+      // Re-init after view transitions
+      document.addEventListener('astro:page-load', () => {
+        initListeners();
+        updateWishlistBadge();
+        if (cartState.cartId) fetchCart();
+        else updateCartUI();
+      });
     </script>
 
     <style>
