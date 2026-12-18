@@ -2,6 +2,7 @@
 export const prerender = false;
 import Layout from '../../layouts/Layout.astro';
 import ProductCard from '../../components/ProductCard.astro';
+import { shop } from '../../lib/shop.config';
 import { getProducts, getCategories } from '../../lib/api';
 
 const url = new URL(Astro.request.url);
@@ -30,12 +31,12 @@ const currentPage = result.page;
 const totalPages = result.totalPages;
 
 const pageTitle = currentCategory
-  ? `${categories.find(c => c.slug === currentCategory)?.name || 'Products'} — VØLT`
+  ? `${categories.find(c => c.slug === currentCategory)?.name || 'Products'} — ${shop.name}`
   : currentSearch
-    ? `Search: "${currentSearch}" — VØLT`
+    ? `Search: "${currentSearch}" — ${shop.name}`
     : currentTag
-      ? `${currentTag.charAt(0).toUpperCase() + currentTag.slice(1)} — VØLT`
-      : 'All Products — VØLT';
+      ? `${currentTag.charAt(0).toUpperCase() + currentTag.slice(1)} — ${shop.name}`
+      : `All Products — ${shop.name}`;
 ---
 
 <Layout title={pageTitle}>
