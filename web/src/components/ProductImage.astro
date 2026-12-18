@@ -1,11 +1,15 @@
 ---
+import fs from 'node:fs';
+import path from 'node:path';
+
 interface Props {
   name: string;
   categoryName: string;
+  imageUrl?: string;
   size?: 'sm' | 'md' | 'lg';
 }
 
-const { name, categoryName, size = 'md' } = Astro.props;
+const { name, categoryName, imageUrl, size = 'md' } = Astro.props;
 
 const colorSchemes: Record<string, { bg: string; accent: string; secondary: string }> = {
   'Electronics': { bg: '#1a1a2e', accent: '#7c5cfc', secondary: '#00c2ff' },
@@ -17,37 +21,59 @@ const colorSchemes: Record<string, { bg: string; accent: string; secondary: stri
 
 const colors = colorSchemes[categoryName] || colorSchemes['Electronics'];
 const initials = name.split(' ').map(w => w[0]).join('').slice(0, 2).toUpperCase();
+const uniqueId = name.replace(/[^a-zA-Z0-9]/g, '') + Math.random().toString(36).slice(2, 6);
+
+let showRealImage = false;
+if (imageUrl) {
+  if (imageUrl.startsWith('http://') || imageUrl.startsWith('https://')) {
+    showRealImage = true;
+  } else {
+    try {
+      const publicDir = path.resolve(process.cwd(), 'public');
+      const filePath = path.join(publicDir, imageUrl);
+      showRealImage = fs.existsSync(filePath);
+    } catch {
+      showRealImage = false;
+    }
+  }
+}
 ---
 
-<div class={`product-img product-img-${size}`}>
-  <svg viewBox="0 0 400 300" xmlns="http://www.w3.org/2000/svg" class="product-svg">
-    <defs>
-      <linearGradient id={`grad-${name.replace(/\s/g, '')}`} x1="0%" y1="0%" x2="100%" y2="100%">
-        <stop offset="0%" style={`stop-color:${colors.bg}`}/>
-        <stop offset="100%" style={`stop-color:${colors.bg}ee`}/>
-      </linearGradient>
-      <radialGradient id={`orb-${name.replace(/\s/g, '')}`}>
-        <stop offset="0%" style={`stop-color:${colors.accent}30`}/>
-        <stop offset="100%" style="stop-color:transparent"/>
-      </radialGradient>
-    </defs>
-    <rect width="400" height="300" fill={`url(#grad-${name.replace(/\s/g, '')})`}/>
-    <circle cx="300" cy="80" r="120" fill={`url(#orb-${name.replace(/\s/g, '')})`}/>
-    <circle cx="100" cy="250" r="100" fill={`${colors.secondary}10`}/>
-    <!-- Grid pattern -->
-    <line x1="0" y1="60" x2="400" y2="60" stroke={`${colors.accent}08`} stroke-width="1"/>
-    <line x1="0" y1="120" x2="400" y2="120" stroke={`${colors.accent}08`} stroke-width="1"/>
-    <line x1="0" y1="180" x2="400" y2="180" stroke={`${colors.accent}08`} stroke-width="1"/>
-    <line x1="0" y1="240" x2="400" y2="240" stroke={`${colors.accent}08`} stroke-width="1"/>
-    <line x1="80" y1="0" x2="80" y2="300" stroke={`${colors.accent}08`} stroke-width="1"/>
-    <line x1="160" y1="0" x2="160" y2="300" stroke={`${colors.accent}08`} stroke-width="1"/>
-    <line x1="240" y1="0" x2="240" y2="300" stroke={`${colors.accent}08`} stroke-width="1"/>
-    <line x1="320" y1="0" x2="320" y2="300" stroke={`${colors.accent}08`} stroke-width="1"/>
-    <!-- Initials -->
-    <text x="200" y="160" text-anchor="middle" fill={`${colors.accent}40`} font-family="system-ui, sans-serif" font-size="64" font-weight="900">{initials}</text>
-    <!-- Product name -->
-    <text x="200" y="200" text-anchor="middle" fill={`${colors.accent}25`} font-family="system-ui, sans-serif" font-size="14" font-weight="600">{name}</text>
-  </svg>
+<div class={`product-img product-img-${size}`} data-image-url={imageUrl || ''}>
+  {showRealImage ? (
+    <img
+      src={imageUrl}
+      alt={name}
+      class="product-real-img"
+      loading="lazy"
+    />
+  ) : (
+    <svg viewBox="0 0 400 300" xmlns="http://www.w3.org/2000/svg" class="product-svg placeholder-svg">
+      <defs>
+        <linearGradient id={`grad-${uniqueId}`} x1="0%" y1="0%" x2="100%" y2="100%">
+          <stop offset="0%" style={`stop-color:${colors.bg}`}/>
+          <stop offset="100%" style={`stop-color:${colors.bg}ee`}/>
+        </linearGradient>
+        <radialGradient id={`orb-${uniqueId}`}>
+          <stop offset="0%" style={`stop-color:${colors.accent}30`}/>
+          <stop offset="100%" style="stop-color:transparent"/>
+        </radialGradient>
+      </defs>
+      <rect width="400" height="300" fill={`url(#grad-${uniqueId})`}/>
+      <circle cx="300" cy="80" r="120" fill={`url(#orb-${uniqueId})`}/>
+      <circle cx="100" cy="250" r="100" fill={`${colors.secondary}10`}/>
+      <line x1="0" y1="60" x2="400" y2="60" stroke={`${colors.accent}08`} stroke-width="1"/>
+      <line x1="0" y1="120" x2="400" y2="120" stroke={`${colors.accent}08`} stroke-width="1"/>
+      <line x1="0" y1="180" x2="400" y2="180" stroke={`${colors.accent}08`} stroke-width="1"/>
+      <line x1="0" y1="240" x2="400" y2="240" stroke={`${colors.accent}08`} stroke-width="1"/>
+      <line x1="80" y1="0" x2="80" y2="300" stroke={`${colors.accent}08`} stroke-width="1"/>
+      <line x1="160" y1="0" x2="160" y2="300" stroke={`${colors.accent}08`} stroke-width="1"/>
+      <line x1="240" y1="0" x2="240" y2="300" stroke={`${colors.accent}08`} stroke-width="1"/>
+      <line x1="320" y1="0" x2="320" y2="300" stroke={`${colors.accent}08`} stroke-width="1"/>
+      <text x="200" y="160" text-anchor="middle" fill={`${colors.accent}40`} font-family="system-ui, sans-serif" font-size="64" font-weight="900">{initials}</text>
+      <text x="200" y="200" text-anchor="middle" fill={`${colors.accent}25`} font-family="system-ui, sans-serif" font-size="14" font-weight="600">{name}</text>
+    </svg>
+  )}
 </div>
 
 <style>
@@ -55,6 +81,17 @@ const initials = name.split(' ').map(w => w[0]).join('').slice(0, 2).toUpperCase
     width: 100%;
     height: 100%;
     overflow: hidden;
+  }
+
+  .product-real-img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    transition: transform 0.4s cubic-bezier(0.4, 0, 0.2, 1);
+  }
+
+  .product-img:hover .product-real-img {
+    transform: scale(1.05);
   }
 
   .product-svg {
