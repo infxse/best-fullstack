@@ -1,0 +1,147 @@
+# Customization Guide
+
+This shop is designed to be fully customizable. Whether you're selling clothes, PCs, protein, food, music gear, or anything else — here's how to make it yours.
+
+## 1. Rebrand the Shop (2 minutes)
+
+Edit `web/src/lib/shop.config.ts`:
+
+```typescript
+export const shop = {
+  name: "YOUR BRAND",           // Navbar, footer, page titles
+  tagline: "Your tagline here",
+  badge: "Summer Sale 2027",    // Hero badge text
+  currency: { code: "EUR", symbol: "€", locale: "de-DE" },
+  // ...
+};
+```
+
+**Everything updates automatically:** navbar logo, hero section, footer, page titles, price formatting.
+
+## 2. Replace Product Images (drop files)
+
+Drop images into `web/public/images/products/`:
+
+```
+web/public/images/products/
+├── nebula-pro-laptop.jpg       ← matches the product slug
+├── quantum-wireless-earbuds.webp
+└── arctic-runner-jacket.png
+```
+
+The naming convention is `{product-slug}.{jpg|png|webp|avif}`.
+
+**Or via API:**
+```bash
+# Upload a file
+curl -X POST http://localhost:5000/api/images/products/1 \
+  -F "file=@photo.jpg"
+
+# Set an external URL
+curl -X PUT http://localhost:5000/api/images/products/1/url \
+  -H "Content-Type: application/json" \
+  -d '{"imageUrl": "https://example.com/photo.jpg"}'
+```
+
+## 3. Change Products & Categories (seed data)
+
+Edit `api/Data/SeedData.cs` to replace the demo products with yours:
+
+```csharp
+new Category {
+    Id = 1,
+    Name = "Protein",
+    Slug = "protein",
+    Description = "Premium protein powders and bars",
+    Icon = "dumbbell"
+},
+new Product {
+    Id = 1,
+    Name = "Whey Gold Standard",
+    Slug = "whey-gold-standard",
+    Description = "24g protein per serving...",
+    Price = 59.99m,
+    ImageUrl = "/images/products/whey-gold-standard.jpg",
+    CategoryId = 1,
+    // ...
+},
+```
+
+Then delete `api/shop.db` and restart the API — the database rebuilds from seed.
+
+## 4. Change Colors (CSS custom properties)
+
+Edit `web/src/styles/global.css`:
+
+```css
+:root {
+  --accent: #7c5cfc;        /* Change to your brand color */
+  --accent-light: #a78bfa;
+  --accent-glow: rgba(124, 92, 252, 0.15);
+  --gradient-primary: linear-gradient(135deg, #7c5cfc 0%, #00c2ff 100%);
+}
+```
+
+**Example color schemes:**
+
+| Niche | Accent | Gradient |
+|-------|--------|----------|
+| Tech / Electronics | `#7c5cfc` (purple) | purple → cyan |
+| Fashion | `#e879a8` (pink) | pink → gold |
+| Food / Organic | `#34d399` (green) | green → teal |
+| Sports / Fitness | `#f97316` (orange) | orange → yellow |
+| Music / Audio | `#8b5cf6` (violet) | violet → blue |
+| Luxury | `#d4a373` (gold) | gold → cream |
+
+## 5. Change Category Icons
+
+The `CategoryCard` component maps icon strings to SVG paths. Available icons:
+
+`cpu`, `shirt`, `home`, `dumbbell`, `headphones`, `book`, `music`, `coffee`, `camera`, `heart`
+
+To add a new icon, edit the `iconPaths` object in `web/src/components/CategoryCard.astro`.
+
+## 6. Change the Favicon
+
+Replace `web/public/favicon.svg` with your own SVG. For a quick change, just edit the gradient colors and letter in the existing SVG.
+
+## 7. Navigation Links
+
+Edit the `nav.links` array in `shop.config.ts`:
+
+```typescript
+nav: {
+  links: [
+    { label: "Home", href: "/" },
+    { label: "Shop", href: "/products" },
+    { label: "Deals", href: "/products?tag=sale" },
+    { label: "About", href: "/about" },
+  ],
+},
+```
+
+## 8. Currency & Locale
+
+```typescript
+// USD
+currency: { code: "USD", symbol: "$", locale: "en-US" }
+
+// EUR (German formatting: 1.299,99 €)
+currency: { code: "EUR", symbol: "€", locale: "de-DE" }
+
+// GBP
+currency: { code: "GBP", symbol: "£", locale: "en-GB" }
+
+// JPY (no decimals)
+currency: { code: "JPY", symbol: "¥", locale: "ja-JP" }
+```
+
+## Quick Start: Protein Shop Example
+
+1. Edit `shop.config.ts`: name → "GAINZ", colors → orange/yellow
+2. Replace categories: Protein, Creatine, Pre-Workout, Vitamins, Snacks
+3. Replace products with your supplements
+4. Drop product photos into `web/public/images/products/`
+5. Delete `api/shop.db`, restart
+
+That's it — a fully branded protein shop in under 30 minutes.
