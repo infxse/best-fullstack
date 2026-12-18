@@ -4,11 +4,10 @@
 // ─────────────────────────────────────────────
 
 export const shop = {
-  // TODO: Replace with your shop name
-  name: "MYBRAND",
-  tagline: "Your tagline goes here.",
-  description: "A short description of your shop for search engines and social sharing.",
-  badge: "Now Open",
+  name: "VØLT",
+  tagline: "Discover Products That Inspire.",
+  description: "Curated selection of premium products from the world's finest brands.",
+  badge: "New Collection 2027",
 
   // Currency: change code, symbol, and locale together
   // Examples: USD/$, EUR/€, GBP/£, CHF/CHF, JPY/¥
@@ -24,15 +23,15 @@ export const shop = {
   },
 
   hero: {
-    heading: "Your Headline",
-    headingAccent: "Goes Here.",
-    subtitle: "Write a compelling subtitle for your hero section. Two sentences work best — describe what makes your shop special.",
-    cta: { label: "Shop Now", href: "/products" },
+    heading: "Discover Products",
+    headingAccent: "That Inspire.",
+    subtitle: "Curated selection of premium products from the world's finest brands. Quality you can feel, design you can see.",
+    cta: { label: "Explore Collection", href: "/products" },
     ctaSecondary: { label: "Best Sellers", href: "/products?tag=bestseller" },
   },
 
   footer: {
-    tagline: "Your footer tagline.",
+    tagline: "Premium products, curated for you.",
     columns: [
       {
         title: "Shop",
