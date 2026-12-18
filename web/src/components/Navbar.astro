@@ -1,17 +1,18 @@
 ---
+import { shop } from '../lib/shop.config';
+const firstChar = shop.name.charAt(0);
 ---
 <nav class="navbar">
   <div class="container nav-container">
     <a href="/" class="nav-logo">
-      <span class="logo-mark">V</span>
-      <span class="logo-text">VØLT</span>
+      <span class="logo-mark">{firstChar}</span>
+      <span class="logo-text">{shop.name}</span>
     </a>
 
     <div class="nav-links">
-      <a href="/" class="nav-link">Home</a>
-      <a href="/products" class="nav-link">Shop</a>
-      <a href="/products?tag=new" class="nav-link">New Arrivals</a>
-      <a href="/products?tag=sale" class="nav-link">Sale</a>
+      {shop.nav.links.map(link => (
+        <a href={link.href} class="nav-link">{link.label}</a>
+      ))}
     </div>
 
     <div class="nav-actions">

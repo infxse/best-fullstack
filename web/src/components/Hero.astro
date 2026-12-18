@@ -1,4 +1,5 @@
 ---
+import { shop } from '../lib/shop.config';
 ---
 <section class="hero">
   <div class="hero-bg">
@@ -11,23 +12,22 @@
   <div class="container hero-content">
     <div class="hero-badge animate-fade-in-up">
       <span class="hero-badge-dot"></span>
-      New Collection 2027
+      {shop.badge}
     </div>
     <h1 class="hero-title animate-fade-in-up stagger-1">
-      Discover Products<br/>
-      <span class="hero-title-gradient">That Inspire.</span>
+      {shop.hero.heading}<br/>
+      <span class="hero-title-gradient">{shop.hero.headingAccent}</span>
     </h1>
     <p class="hero-subtitle animate-fade-in-up stagger-2">
-      Curated selection of premium products from the world's finest brands.
-      Quality you can feel, design you can see.
+      {shop.hero.subtitle}
     </p>
     <div class="hero-actions animate-fade-in-up stagger-3">
-      <a href="/products" class="btn btn-primary btn-lg">
-        Explore Collection
+      <a href={shop.hero.cta.href} class="btn btn-primary btn-lg">
+        {shop.hero.cta.label}
         <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M5 12h14M12 5l7 7-7 7"/></svg>
       </a>
-      <a href="/products?tag=bestseller" class="btn btn-secondary btn-lg">
-        Best Sellers
+      <a href={shop.hero.ctaSecondary.href} class="btn btn-secondary btn-lg">
+        {shop.hero.ctaSecondary.label}
       </a>
     </div>
     <div class="hero-stats animate-fade-in-up stagger-4">

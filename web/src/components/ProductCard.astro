@@ -1,5 +1,6 @@
 ---
 import ProductImage from './ProductImage.astro';
+import { formatPrice } from '../lib/shop.config';
 
 interface Props {
   id: number;
@@ -60,10 +61,10 @@ const fullStars = Math.floor(rating);
         <span class="product-card-review-count">({reviewCount})</span>
       </div>
       <div class="product-card-price">
-        <span class="price">${price.toFixed(2)}</span>
+        <span class="price">{formatPrice(price)}</span>
         {compareAtPrice && (
           <>
-            <span class="price-compare">${compareAtPrice.toFixed(2)}</span>
+            <span class="price-compare">{formatPrice(compareAtPrice)}</span>
             <span class="price-discount">-{discount}%</span>
           </>
         )}

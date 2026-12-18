@@ -3,6 +3,7 @@ export const prerender = false;
 import Layout from '../../layouts/Layout.astro';
 import ProductImage from '../../components/ProductImage.astro';
 import ProductCard from '../../components/ProductCard.astro';
+import { shop } from '../../lib/shop.config';
 import { getProduct, getProducts } from '../../lib/api';
 
 const { slug } = Astro.params;
@@ -26,7 +27,7 @@ const discount = product.compareAtPrice
   : 0;
 ---
 
-<Layout title={`${product.name} — VØLT`}>
+<Layout title={`${product.name} — ${shop.name}`}>
   <section class="product-detail">
     <div class="container">
       <!-- Breadcrumb -->

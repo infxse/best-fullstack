@@ -2,13 +2,14 @@
 import '../styles/global.css';
 import Navbar from '../components/Navbar.astro';
 import Footer from '../components/Footer.astro';
+import { shop } from '../lib/shop.config';
 
 interface Props {
   title?: string;
   description?: string;
 }
 
-const { title = 'VØLT — Premium Shop', description = 'Discover curated products that elevate your everyday.' } = Astro.props;
+const { title = `${shop.name} — Premium Shop`, description = shop.description } = Astro.props;
 ---
 
 <!doctype html>

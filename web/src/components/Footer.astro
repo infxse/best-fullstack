@@ -1,45 +1,33 @@
 ---
+import { shop } from '../lib/shop.config';
+const firstChar = shop.name.charAt(0);
+const year = new Date().getFullYear();
 ---
 <footer class="footer">
   <div class="container">
     <div class="footer-grid">
       <div class="footer-brand">
         <div class="footer-logo">
-          <span class="logo-mark" style="width:32px;height:32px;font-size:0.9rem;">V</span>
-          <span class="footer-logo-text">VØLT</span>
+          <span class="logo-mark" style="width:32px;height:32px;font-size:0.9rem;">{firstChar}</span>
+          <span class="footer-logo-text">{shop.name}</span>
         </div>
         <p class="footer-description">
-          Curated products for the modern lifestyle. Quality craftsmanship meets contemporary design.
+          {shop.footer.tagline}
         </p>
       </div>
 
-      <div class="footer-col">
-        <h4>Shop</h4>
-        <a href="/products">All Products</a>
-        <a href="/products?tag=new">New Arrivals</a>
-        <a href="/products?tag=bestseller">Best Sellers</a>
-        <a href="/products?tag=sale">Sale</a>
-      </div>
-
-      <div class="footer-col">
-        <h4>Categories</h4>
-        <a href="/products?category=electronics">Electronics</a>
-        <a href="/products?category=fashion">Fashion</a>
-        <a href="/products?category=home-living">Home & Living</a>
-        <a href="/products?category=audio">Audio</a>
-      </div>
-
-      <div class="footer-col">
-        <h4>Company</h4>
-        <a href="#">About Us</a>
-        <a href="#">Contact</a>
-        <a href="#">Shipping</a>
-        <a href="#">Returns</a>
-      </div>
+      {shop.footer.columns.map(col => (
+        <div class="footer-col">
+          <h4>{col.title}</h4>
+          {col.links.map(link => (
+            <a href={link.href}>{link.label}</a>
+          ))}
+        </div>
+      ))}
     </div>
 
     <div class="footer-bottom">
-      <p>&copy; 2027 VØLT. Built with Astro & .NET.</p>
+      <p>&copy; {year} {shop.name}. Built with Astro & .NET.</p>
       <div class="footer-tech">
         <span>Astro</span>
         <span class="footer-dot">·</span>
