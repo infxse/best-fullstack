@@ -1,9 +1,10 @@
 ---
 export const prerender = false;
 import Layout from '../layouts/Layout.astro';
+import { shop } from '../lib/shop.config';
 ---
 
-<Layout title="Your Cart — VØLT">
+<Layout title={`Your Cart — ${shop.name}`}>
   <section class="cart-page">
     <div class="container">
       <h1 class="page-title animate-fade-in-up">Shopping Cart</h1>
