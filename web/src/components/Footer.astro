@@ -1,0 +1,163 @@
+---
+---
+<footer class="footer">
+  <div class="container">
+    <div class="footer-grid">
+      <div class="footer-brand">
+        <div class="footer-logo">
+          <span class="logo-mark" style="width:32px;height:32px;font-size:0.9rem;">V</span>
+          <span class="footer-logo-text">VØLT</span>
+        </div>
+        <p class="footer-description">
+          Curated products for the modern lifestyle. Quality craftsmanship meets contemporary design.
+        </p>
+      </div>
+
+      <div class="footer-col">
+        <h4>Shop</h4>
+        <a href="/products">All Products</a>
+        <a href="/products?tag=new">New Arrivals</a>
+        <a href="/products?tag=bestseller">Best Sellers</a>
+        <a href="/products?tag=sale">Sale</a>
+      </div>
+
+      <div class="footer-col">
+        <h4>Categories</h4>
+        <a href="/products?category=electronics">Electronics</a>
+        <a href="/products?category=fashion">Fashion</a>
+        <a href="/products?category=home-living">Home & Living</a>
+        <a href="/products?category=audio">Audio</a>
+      </div>
+
+      <div class="footer-col">
+        <h4>Company</h4>
+        <a href="#">About Us</a>
+        <a href="#">Contact</a>
+        <a href="#">Shipping</a>
+        <a href="#">Returns</a>
+      </div>
+    </div>
+
+    <div class="footer-bottom">
+      <p>&copy; 2027 VØLT. Built with Astro & .NET.</p>
+      <div class="footer-tech">
+        <span>Astro</span>
+        <span class="footer-dot">·</span>
+        <span>.NET 11</span>
+        <span class="footer-dot">·</span>
+        <span>SQLite</span>
+      </div>
+    </div>
+  </div>
+</footer>
+
+<style>
+  .footer {
+    background: var(--bg-secondary);
+    border-top: 1px solid var(--border);
+    padding: 4rem 0 2rem;
+    margin-top: 6rem;
+  }
+
+  .footer-grid {
+    display: grid;
+    grid-template-columns: 2fr 1fr 1fr 1fr;
+    gap: 3rem;
+    margin-bottom: 3rem;
+  }
+
+  .footer-logo {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+    margin-bottom: 1rem;
+  }
+
+  .logo-mark {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    background: var(--gradient-primary);
+    border-radius: var(--radius-sm);
+    font-weight: 900;
+    color: white;
+  }
+
+  .footer-logo-text {
+    font-weight: 800;
+    font-size: 1.1rem;
+    letter-spacing: 0.05em;
+    background: var(--gradient-primary);
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    background-clip: text;
+  }
+
+  .footer-description {
+    color: var(--text-muted);
+    font-size: 0.9rem;
+    max-width: 280px;
+    line-height: 1.6;
+  }
+
+  .footer-col {
+    display: flex;
+    flex-direction: column;
+    gap: 0.75rem;
+  }
+
+  .footer-col h4 {
+    font-size: 0.85rem;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.05em;
+    color: var(--text-primary);
+    margin-bottom: 0.5rem;
+  }
+
+  .footer-col a {
+    font-size: 0.9rem;
+    color: var(--text-muted);
+    transition: color var(--transition-fast);
+  }
+
+  .footer-col a:hover {
+    color: var(--text-primary);
+  }
+
+  .footer-bottom {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding-top: 2rem;
+    border-top: 1px solid var(--border);
+    font-size: 0.8rem;
+    color: var(--text-muted);
+  }
+
+  .footer-tech {
+    display: flex;
+    gap: 0.5rem;
+  }
+
+  .footer-dot {
+    opacity: 0.3;
+  }
+
+  @media (max-width: 768px) {
+    .footer-grid {
+      grid-template-columns: 1fr 1fr;
+      gap: 2rem;
+    }
+
+    .footer-brand {
+      grid-column: span 2;
+    }
+
+    .footer-bottom {
+      flex-direction: column;
+      gap: 0.75rem;
+      text-align: center;
+    }
+  }
+</style>
