@@ -16,6 +16,11 @@ const firstChar = shop.name.charAt(0);
     </div>
 
     <div class="nav-actions">
+      <button id="mobile-menu-toggle" class="mobile-menu-toggle" aria-label="Menu">
+        <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+          <line x1="3" y1="6" x2="21" y2="6"/><line x1="3" y1="12" x2="21" y2="12"/><line x1="3" y1="18" x2="21" y2="18"/>
+        </svg>
+      </button>
       <button class="nav-search-toggle" aria-label="Search">
         <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
           <circle cx="11" cy="11" r="8"/><path d="M21 21l-4.3-4.3"/>
@@ -54,6 +59,26 @@ const firstChar = shop.name.charAt(0);
       <div id="search-results" class="search-results" style="display:none;"></div>
     </div>
   </div>
+
+  <!-- Mobile menu drawer -->
+  <div id="mobile-menu-backdrop" class="mobile-menu-backdrop" style="display:none;"></div>
+  <div id="mobile-menu" class="mobile-menu" style="transform:translateX(-100%);">
+    <div class="mobile-menu-header">
+      <a href="/" class="nav-logo">
+        <span class="logo-mark">{firstChar}</span>
+        <span class="logo-text">{shop.name}</span>
+      </a>
+      <button id="mobile-menu-close" class="btn-ghost" aria-label="Close menu">
+        <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M18 6L6 18M6 6l12 12"/></svg>
+      </button>
+    </div>
+    <nav class="mobile-menu-links">
+      {shop.nav.links.map(link => (
+        <a href={link.href} class="mobile-menu-link">{link.label}</a>
+      ))}
+      <a href="/wishlist" class="mobile-menu-link">Wishlist</a>
+    </nav>
+  </div>
 </nav>
 
 <script>
@@ -68,6 +93,28 @@ const firstChar = shop.name.charAt(0);
       (searchInput as HTMLInputElement)?.focus();
     }
   });
+
+  // Mobile menu
+  const mobileToggle = document.getElementById('mobile-menu-toggle');
+  const mobileMenu = document.getElementById('mobile-menu');
+  const mobileBackdrop = document.getElementById('mobile-menu-backdrop');
+  const mobileClose = document.getElementById('mobile-menu-close');
+
+  function openMobileMenu() {
+    if (mobileMenu) mobileMenu.style.transform = 'translateX(0)';
+    if (mobileBackdrop) mobileBackdrop.style.display = 'block';
+    document.body.style.overflow = 'hidden';
+  }
+
+  function closeMobileMenu() {
+    if (mobileMenu) mobileMenu.style.transform = 'translateX(-100%)';
+    if (mobileBackdrop) mobileBackdrop.style.display = 'none';
+    document.body.style.overflow = '';
+  }
+
+  mobileToggle?.addEventListener('click', openMobileMenu);
+  mobileClose?.addEventListener('click', closeMobileMenu);
+  mobileBackdrop?.addEventListener('click', closeMobileMenu);
 
   const searchResults = document.getElementById('search-results');
   let searchTimeout: ReturnType<typeof setTimeout>;
@@ -404,9 +451,67 @@ const firstChar = shop.name.charAt(0);
     background: rgba(255, 255, 255, 0.03);
   }
 
+  .mobile-menu-toggle {
+    display: none;
+  }
+
+  .mobile-menu-backdrop {
+    position: fixed;
+    inset: 0;
+    background: rgba(0, 0, 0, 0.6);
+    backdrop-filter: blur(4px);
+    z-index: 998;
+    animation: fadeIn 0.2s ease-out;
+  }
+
+  .mobile-menu {
+    position: fixed;
+    top: 0;
+    left: 0;
+    bottom: 0;
+    width: 300px;
+    max-width: 85vw;
+    background: var(--bg-secondary);
+    border-right: 1px solid var(--border);
+    z-index: 999;
+    transition: transform 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+    display: flex;
+    flex-direction: column;
+  }
+
+  .mobile-menu-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 1rem 1.5rem;
+    border-bottom: 1px solid var(--border);
+  }
+
+  .mobile-menu-links {
+    display: flex;
+    flex-direction: column;
+    padding: 1rem 0;
+  }
+
+  .mobile-menu-link {
+    padding: 0.85rem 1.5rem;
+    font-size: 1rem;
+    font-weight: 500;
+    color: var(--text-secondary);
+    transition: all var(--transition-fast);
+  }
+
+  .mobile-menu-link:hover {
+    background: rgba(255, 255, 255, 0.03);
+    color: var(--text-primary);
+  }
+
   @media (max-width: 768px) {
     .nav-links {
       display: none;
+    }
+    .mobile-menu-toggle {
+      display: flex;
     }
   }
 </style>
