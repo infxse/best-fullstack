@@ -63,6 +63,25 @@ Open [http://localhost:4321](http://localhost:4321)
 - `minPrice` / `maxPrice` — price range
 - `page` / `pageSize` — pagination
 
+## Learning Path
+
+This repo doubles as a **hands-on learning resource** for .NET + Astro fullstack development. The docs contain a structured 8-phase curriculum with guides and exercises.
+
+### Phases
+
+| # | Phase | Guide | Exercises |
+|---|-------|-------|-----------|
+| 0 | Setup & Architecture | [guide](docs/guides/00-architecture.md) | [exercises](docs/exercises/00-setup.md) |
+| 1 | .NET API Fundamentals | [guide](docs/guides/01-dotnet-api.md) | [exercises](docs/exercises/01-api.md) |
+| 2 | Entity Framework Core | [guide](docs/guides/02-ef-core.md) | [exercises](docs/exercises/02-data.md) |
+| 3 | Astro Frontend | [guide](docs/guides/03-astro-frontend.md) | [exercises](docs/exercises/03-frontend.md) |
+| 4 | API Integration | [guide](docs/guides/04-api-integration.md) | [exercises](docs/exercises/04-integration.md) |
+| 5 | Interactive Features | [guide](docs/guides/05-interactivity.md) | [exercises](docs/exercises/05-interactivity.md) |
+| 6 | CSS & Design System | [guide](docs/guides/06-css-design.md) | [exercises](docs/exercises/06-css.md) |
+| 7 | Production & Deployment | [guide](docs/guides/07-production.md) | [exercises](docs/exercises/07-production.md) |
+
+**Start here:** [docs/LEARNING-PATH.md](docs/LEARNING-PATH.md) | **Quick ref:** [docs/CHEATSHEET.md](docs/CHEATSHEET.md)
+
 ## Project Structure
 
 ```
@@ -81,6 +100,11 @@ best-fullstack/
 │   │   ├── lib/            # API client
 │   │   └── styles/         # Global CSS
 │   └── public/             # Static assets
+├── docs/                   # Learning documentation
+│   ├── LEARNING-PATH.md    # Curriculum overview
+│   ├── CHEATSHEET.md       # Quick reference
+│   ├── guides/             # Concept guides (0-7)
+│   └── exercises/          # Hands-on exercises (0-7)
 ├── justfile                # Dev commands
 └── README.md
 ```
