@@ -35,17 +35,28 @@ const fullStars = Math.floor(rating);
           {tagList.includes('trending') && <span class="badge badge-trending">Trending</span>}
         </div>
       )}
-      <button
-        class="product-card-add"
-        onclick={`event.preventDefault();event.stopPropagation();window.addToCart(${id})`}
-        aria-label="Add to cart"
-      >
-        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-          <path d="M6 2L3 6v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V6l-3-4z"/>
-          <line x1="3" y1="6" x2="21" y2="6"/>
-          <path d="M16 10a4 4 0 0 1-8 0"/>
-        </svg>
-      </button>
+      <div class="product-card-actions">
+        <button
+          class="product-card-quick-view"
+          onclick={`event.preventDefault();event.stopPropagation();window.quickView('${slug}')`}
+          aria-label="Quick view"
+        >
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/>
+          </svg>
+        </button>
+        <button
+          class="product-card-add"
+          onclick={`event.preventDefault();event.stopPropagation();window.addToCart(${id})`}
+          aria-label="Add to cart"
+        >
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <path d="M6 2L3 6v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V6l-3-4z"/>
+            <line x1="3" y1="6" x2="21" y2="6"/>
+            <path d="M16 10a4 4 0 0 1-8 0"/>
+          </svg>
+        </button>
+      </div>
     </div>
     <div class="product-card-body">
       <span class="product-card-category">{categoryName}</span>
@@ -117,10 +128,24 @@ const fullStars = Math.floor(rating);
     flex-wrap: wrap;
   }
 
-  .product-card-add {
+  .product-card-actions {
     position: absolute;
     bottom: 0.75rem;
     right: 0.75rem;
+    display: flex;
+    gap: 0.4rem;
+    opacity: 0;
+    transform: translateY(8px);
+    transition: all var(--transition-normal);
+  }
+
+  .product-card:hover .product-card-actions {
+    opacity: 1;
+    transform: translateY(0);
+  }
+
+  .product-card-add,
+  .product-card-quick-view {
     width: 44px;
     height: 44px;
     display: flex;
@@ -130,20 +155,20 @@ const fullStars = Math.floor(rating);
     border: 1px solid var(--border);
     border-radius: var(--radius-sm);
     color: var(--text-secondary);
-    opacity: 0;
-    transform: translateY(8px);
-    transition: all var(--transition-normal);
-  }
-
-  .product-card:hover .product-card-add {
-    opacity: 1;
-    transform: translateY(0);
+    transition: all var(--transition-fast);
   }
 
   .product-card-add:hover {
     background: var(--accent);
     border-color: var(--accent);
     color: white;
+    transform: scale(1.05);
+  }
+
+  .product-card-quick-view:hover {
+    background: var(--bg-elevated);
+    border-color: var(--border-hover);
+    color: var(--text-primary);
     transform: scale(1.05);
   }
 
