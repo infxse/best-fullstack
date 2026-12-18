@@ -168,10 +168,11 @@ const { title = `${shop.name} — Premium Shop`, description = shop.description 
         itemsContainer.innerHTML = cartState.items.map(item => `
           <div class="cart-item" style="animation: fadeIn 0.3s ease-out;">
             <div class="cart-item-image">
-              <div style="width:64px;height:64px;border-radius:var(--radius-sm);background:var(--bg-card);display:flex;align-items:center;justify-content:center;">
-                <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" style="opacity:0.3;">
-                  <rect x="3" y="3" width="18" height="18" rx="2"/><circle cx="8.5" cy="8.5" r="1.5"/><path d="M21 15l-5-5L5 21"/>
-                </svg>
+              <div class="cart-item-thumb">
+                <img src="${item.imageUrl}" alt="${item.name}" loading="lazy" onerror="this.style.display='none';this.nextElementSibling.style.display='flex'">
+                <div class="cart-item-thumb-fallback" style="display:none;">
+                  <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" style="opacity:0.3;"><rect x="3" y="3" width="18" height="18" rx="2"/><circle cx="8.5" cy="8.5" r="1.5"/><path d="M21 15l-5-5L5 21"/></svg>
+                </div>
               </div>
             </div>
             <div class="cart-item-info">
@@ -310,6 +311,27 @@ const { title = `${shop.name} — Premium Shop`, description = shop.description 
         align-items: center;
         padding: 1rem 0;
         border-bottom: 1px solid var(--border);
+      }
+
+      .cart-item-thumb {
+        width: 64px;
+        height: 64px;
+        border-radius: var(--radius-sm);
+        background: var(--bg-card);
+        overflow: hidden;
+      }
+
+      .cart-item-thumb img {
+        width: 100%;
+        height: 100%;
+        object-fit: cover;
+      }
+
+      .cart-item-thumb-fallback {
+        width: 100%;
+        height: 100%;
+        align-items: center;
+        justify-content: center;
       }
 
       .cart-item-info h4 {
