@@ -37,4 +37,59 @@ public class CategoriesController : ControllerBase
         if (category is null) return NotFound();
         return Ok(category);
     }
+
+    [HttpPost]
+    public async Task<ActionResult<CategoryDto>> CreateCategory([FromBody] CreateCategoryRequest request)
+    {
+        var slug = request.Slug ?? request.Name.ToLowerInvariant()
+            .Replace(" ", "-").Replace("&", "and").Replace("'", "");
+
+        if (await _db.Categories.AnyAsync(c => c.Slug == slug))
+            return BadRequest(new { error = $"Slug '{slug}' already exists" });
+
+        var category = new Models.Category
+        {
+            Name = request.Name,
+            Slug = slug,
+            Description = request.Description ?? "",
+            Icon = request.Icon ?? "package",
+        };
+
+        _db.Categories.Add(category);
+        await _db.SaveChangesAsync();
+
+        return Created($"/api/categories/{category.Slug}",
+            new CategoryDto(category.Id, category.Name, category.Slug,
+                category.Description, category.Icon, 0));
+    }
+
+    [HttpPut("{slug}")]
+    public async Task<IActionResult> UpdateCategory(string slug, [FromBody] UpdateCategoryRequest request)
+    {
+        var category = await _db.Categories.FirstOrDefaultAsync(c => c.Slug == slug);
+        if (category is null) return NotFound();
+
+        if (request.Name is not null) category.Name = request.Name;
+        if (request.Description is not null) category.Description = request.Description;
+        if (request.Icon is not null) category.Icon = request.Icon;
+
+        await _db.SaveChangesAsync();
+        return Ok(new { updated = true, slug = category.Slug });
+    }
+
+    [HttpDelete("{slug}")]
+    public async Task<IActionResult> DeleteCategory(string slug)
+    {
+        var category = await _db.Categories.Include(c => c.Products).FirstOrDefaultAsync(c => c.Slug == slug);
+        if (category is null) return NotFound();
+        if (category.Products.Count > 0)
+            return BadRequest(new { error = "Cannot delete category with products. Remove products first." });
+
+        _db.Categories.Remove(category);
+        await _db.SaveChangesAsync();
+        return NoContent();
+    }
 }
+
+public record CreateCategoryRequest(string Name, string? Slug, string? Description, string? Icon);
+public record UpdateCategoryRequest(string? Name, string? Description, string? Icon);
