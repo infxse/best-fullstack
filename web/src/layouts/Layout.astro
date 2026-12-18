@@ -29,6 +29,13 @@ const { title = `${shop.name} — Premium Shop`, description = shop.description 
       <slot />
     </main>
     <Footer />
+
+    <!-- Back to Top -->
+    <button id="back-to-top" class="back-to-top" aria-label="Back to top" style="display:none;">
+      <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+        <path d="M18 15l-6-6-6 6"/>
+      </svg>
+    </button>
     <div id="toast-container" class="toast-container"></div>
 
     <!-- Quick View Modal -->
@@ -365,6 +372,17 @@ const { title = `${shop.name} — Premium Shop`, description = shop.description 
       (window as any).toggleWishlist = toggleWishlist;
       updateWishlistBadge();
 
+      // Back to top
+      const backToTop = document.getElementById('back-to-top');
+      window.addEventListener('scroll', () => {
+        if (backToTop) {
+          backToTop.style.display = window.scrollY > 400 ? 'flex' : 'none';
+        }
+      });
+      backToTop?.addEventListener('click', () => {
+        window.scrollTo({ top: 0, behavior: 'smooth' });
+      });
+
       // Load cart on page load
       if (cartState.cartId) fetchCart();
 
@@ -519,6 +537,31 @@ const { title = `${shop.name} — Premium Shop`, description = shop.description 
         align-items: center;
         margin-bottom: 1rem;
         font-weight: 600;
+      }
+
+      /* Back to Top */
+      .back-to-top {
+        position: fixed;
+        bottom: 2rem;
+        right: 2rem;
+        width: 48px;
+        height: 48px;
+        background: var(--bg-card);
+        border: 1px solid var(--border);
+        border-radius: 50%;
+        color: var(--text-secondary);
+        align-items: center;
+        justify-content: center;
+        z-index: 90;
+        transition: all var(--transition-normal);
+        box-shadow: var(--shadow-lg);
+      }
+
+      .back-to-top:hover {
+        background: var(--accent);
+        border-color: var(--accent);
+        color: white;
+        transform: translateY(-2px);
       }
 
       /* Quick View Modal */
