@@ -1,0 +1,214 @@
+---
+import Layout from '../layouts/Layout.astro';
+import { shop } from '../lib/shop.config';
+---
+
+<Layout title={`About — ${shop.name}`}>
+  <section class="about-page">
+    <div class="container">
+      <div class="about-hero animate-fade-in-up">
+        <h1 class="about-title">About <span class="accent">{shop.name}</span></h1>
+        <p class="about-subtitle">{shop.tagline}</p>
+      </div>
+
+      <div class="about-grid animate-fade-in-up stagger-1">
+        <div class="about-card">
+          <div class="about-icon">
+            <svg width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="var(--accent)" stroke-width="2">
+              <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/>
+            </svg>
+          </div>
+          <h3>Quality First</h3>
+          <p>Every product is vetted for quality, durability, and design. We partner only with brands that share our commitment to excellence.</p>
+        </div>
+
+        <div class="about-card">
+          <div class="about-icon">
+            <svg width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="var(--accent)" stroke-width="2">
+              <path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/>
+              <circle cx="9" cy="7" r="4"/>
+              <path d="M23 21v-2a4 4 0 0 0-3-3.87"/>
+              <path d="M16 3.13a4 4 0 0 1 0 7.75"/>
+            </svg>
+          </div>
+          <h3>Community Driven</h3>
+          <p>Built by and for people who care about what they buy. Real reviews, honest recommendations, and transparent pricing.</p>
+        </div>
+
+        <div class="about-card">
+          <div class="about-icon">
+            <svg width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="var(--accent)" stroke-width="2">
+              <circle cx="12" cy="12" r="10"/>
+              <path d="M2 12h20"/>
+              <path d="M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z"/>
+            </svg>
+          </div>
+          <h3>Global Reach</h3>
+          <p>We ship worldwide with tracked delivery. Free shipping on orders over $99. 30-day returns, no questions asked.</p>
+        </div>
+      </div>
+
+      <div class="about-story animate-fade-in-up stagger-2">
+        <h2>Our Story</h2>
+        <p>
+          {shop.name} started with a simple idea: make it easy to find products that are genuinely worth buying.
+          We were tired of endless scrolling through mediocre options. So we built a curated shop where every
+          item earns its place through quality, design, and real customer satisfaction.
+        </p>
+        <p>
+          Today, we serve thousands of customers who trust us to source the best in electronics, fashion,
+          home goods, sports equipment, and more. Our team personally tests and reviews every product before
+          it hits the shop.
+        </p>
+      </div>
+
+      <div class="about-stats animate-fade-in-up stagger-3">
+        <div class="stat">
+          <span class="stat-number">10K+</span>
+          <span class="stat-label">Happy Customers</span>
+        </div>
+        <div class="stat">
+          <span class="stat-number">4.8</span>
+          <span class="stat-label">Average Rating</span>
+        </div>
+        <div class="stat">
+          <span class="stat-number">30</span>
+          <span class="stat-label">Day Returns</span>
+        </div>
+        <div class="stat">
+          <span class="stat-number">24/7</span>
+          <span class="stat-label">Support</span>
+        </div>
+      </div>
+    </div>
+  </section>
+</Layout>
+
+<style>
+  .about-page {
+    padding: 3rem 0 6rem;
+  }
+
+  .about-hero {
+    text-align: center;
+    margin-bottom: 4rem;
+  }
+
+  .about-title {
+    font-size: 3rem;
+    font-weight: 800;
+    letter-spacing: -0.03em;
+    margin-bottom: 1rem;
+  }
+
+  .about-title .accent {
+    background: var(--gradient-primary);
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    background-clip: text;
+  }
+
+  .about-subtitle {
+    font-size: 1.2rem;
+    color: var(--text-secondary);
+    max-width: 600px;
+    margin: 0 auto;
+  }
+
+  .about-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+    gap: 1.5rem;
+    margin-bottom: 4rem;
+  }
+
+  .about-card {
+    background: var(--bg-card);
+    border: 1px solid var(--border);
+    border-radius: var(--radius-lg);
+    padding: 2rem;
+    transition: all var(--transition-normal);
+  }
+
+  .about-card:hover {
+    border-color: var(--border-hover);
+    transform: translateY(-4px);
+    box-shadow: var(--shadow-lg);
+  }
+
+  .about-icon {
+    width: 60px;
+    height: 60px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    background: var(--accent-glow);
+    border-radius: var(--radius-md);
+    margin-bottom: 1.5rem;
+  }
+
+  .about-card h3 {
+    font-size: 1.2rem;
+    font-weight: 700;
+    margin-bottom: 0.75rem;
+  }
+
+  .about-card p {
+    color: var(--text-secondary);
+    line-height: 1.7;
+    font-size: 0.95rem;
+  }
+
+  .about-story {
+    max-width: 720px;
+    margin: 0 auto 4rem;
+  }
+
+  .about-story h2 {
+    font-size: 1.8rem;
+    font-weight: 700;
+    margin-bottom: 1.5rem;
+  }
+
+  .about-story p {
+    color: var(--text-secondary);
+    line-height: 1.8;
+    font-size: 1rem;
+    margin-bottom: 1rem;
+  }
+
+  .about-stats {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 1.5rem;
+    padding: 2.5rem;
+    background: var(--bg-card);
+    border: 1px solid var(--border);
+    border-radius: var(--radius-xl);
+  }
+
+  .stat {
+    text-align: center;
+  }
+
+  .stat-number {
+    display: block;
+    font-size: 2rem;
+    font-weight: 800;
+    background: var(--gradient-primary);
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    background-clip: text;
+  }
+
+  .stat-label {
+    font-size: 0.85rem;
+    color: var(--text-muted);
+    margin-top: 0.25rem;
+  }
+
+  @media (max-width: 768px) {
+    .about-title { font-size: 2rem; }
+    .about-stats { grid-template-columns: repeat(2, 1fr); }
+  }
+</style>
