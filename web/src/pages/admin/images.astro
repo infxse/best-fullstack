@@ -1,0 +1,342 @@
+---
+export const prerender = false;
+import Layout from '../../layouts/Layout.astro';
+import { shop } from '../../lib/shop.config';
+import { fetchApi } from '../../lib/api';
+
+interface ProductImage {
+  id: number;
+  name: string;
+  slug: string;
+  imageUrl: string;
+  hasImage: boolean;
+}
+
+let products: ProductImage[] = [];
+try {
+  products = await fetchApi<ProductImage[]>('/images/products');
+} catch (e) {
+  // API not available
+}
+---
+
+<Layout title={`Image Manager — ${shop.name}`}>
+  <section class="admin-section">
+    <div class="container">
+      <div class="admin-header">
+        <div>
+          <h1 class="admin-title">Product Images</h1>
+          <p class="admin-subtitle">
+            {products.filter(p => p.hasImage).length} of {products.length} products have images
+          </p>
+        </div>
+        <div class="admin-progress">
+          <div class="progress-bar">
+            <div
+              class="progress-fill"
+              style={`width: ${products.length ? (products.filter(p => p.hasImage).length / products.length * 100) : 0}%`}
+            ></div>
+          </div>
+        </div>
+      </div>
+
+      <div class="image-grid">
+        {products.map(product => (
+          <div class={`image-card ${product.hasImage ? 'has-image' : ''}`} data-product-id={product.id}>
+            <div class="image-preview">
+              {product.hasImage ? (
+                <img src={product.imageUrl} alt={product.name} loading="lazy" />
+              ) : (
+                <div class="image-empty">
+                  <svg width="40" height="40" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" style="opacity:0.3;">
+                    <rect x="3" y="3" width="18" height="18" rx="2"/>
+                    <circle cx="8.5" cy="8.5" r="1.5"/>
+                    <path d="M21 15l-5-5L5 21"/>
+                  </svg>
+                  <span>No image</span>
+                </div>
+              )}
+            </div>
+            <div class="image-info">
+              <h3 class="image-name">{product.name}</h3>
+              <code class="image-slug">{product.slug}</code>
+            </div>
+            <div class="image-actions">
+              <label class="btn btn-secondary btn-sm upload-btn">
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                  <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/>
+                  <polyline points="17 8 12 3 7 8"/>
+                  <line x1="12" y1="3" x2="12" y2="15"/>
+                </svg>
+                Upload
+                <input type="file" accept="image/jpeg,image/png,image/webp,image/avif" class="file-input" data-product-id={product.id} />
+              </label>
+              <button class="btn btn-ghost btn-sm url-btn" data-product-id={product.id} title="Set URL">
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                  <path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"/>
+                  <path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"/>
+                </svg>
+              </button>
+              {product.hasImage && (
+                <button class="btn btn-ghost btn-sm remove-btn" data-product-id={product.id} title="Remove image">
+                  <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                    <polyline points="3 6 5 6 21 6"/>
+                    <path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"/>
+                  </svg>
+                </button>
+              )}
+            </div>
+          </div>
+        ))}
+      </div>
+
+      <div class="admin-help">
+        <h3>Quick Tips</h3>
+        <ul>
+          <li>Click <strong>Upload</strong> to upload an image directly</li>
+          <li>Or drop files into <code>web/public/images/products/</code> matching the slug name</li>
+          <li>Supported: JPEG, PNG, WebP, AVIF</li>
+          <li>Recommended: 800×600 (4:3) for cards, 1200×1200 for detail pages</li>
+        </ul>
+      </div>
+    </div>
+  </section>
+
+  <script>
+    document.querySelectorAll('.file-input').forEach(input => {
+      input.addEventListener('change', async (e) => {
+        const target = e.target as HTMLInputElement;
+        const file = target.files?.[0];
+        if (!file) return;
+        const productId = target.dataset.productId;
+        const formData = new FormData();
+        formData.append('file', file);
+
+        const card = target.closest('.image-card') as HTMLElement;
+        card.style.opacity = '0.5';
+
+        try {
+          const res = await fetch(`/api/images/products/${productId}`, {
+            method: 'POST',
+            body: formData,
+          });
+          if (res.ok) {
+            window.location.reload();
+          } else {
+            const err = await res.json();
+            alert(err.error || 'Upload failed');
+          }
+        } catch {
+          alert('Upload failed — is the API running?');
+        }
+        card.style.opacity = '1';
+      });
+    });
+
+    document.querySelectorAll('.url-btn').forEach(btn => {
+      btn.addEventListener('click', async () => {
+        const productId = (btn as HTMLElement).dataset.productId;
+        const url = prompt('Enter image URL:');
+        if (!url) return;
+        try {
+          const res = await fetch(`/api/images/products/${productId}/url`, {
+            method: 'PUT',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ imageUrl: url }),
+          });
+          if (res.ok) window.location.reload();
+        } catch {
+          alert('Failed to set URL');
+        }
+      });
+    });
+
+    document.querySelectorAll('.remove-btn').forEach(btn => {
+      btn.addEventListener('click', async () => {
+        const productId = (btn as HTMLElement).dataset.productId;
+        if (!confirm('Remove this image?')) return;
+        try {
+          await fetch(`/api/images/products/${productId}`, { method: 'DELETE' });
+          window.location.reload();
+        } catch {
+          alert('Failed to remove image');
+        }
+      });
+    });
+  </script>
+</Layout>
+
+<style>
+  .admin-section {
+    padding: 2rem 0 4rem;
+  }
+
+  .admin-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-end;
+    margin-bottom: 2.5rem;
+    gap: 2rem;
+  }
+
+  .admin-title {
+    font-size: 2rem;
+    font-weight: 800;
+    letter-spacing: -0.02em;
+    margin-bottom: 0.5rem;
+  }
+
+  .admin-subtitle {
+    color: var(--text-muted);
+  }
+
+  .admin-progress {
+    min-width: 200px;
+  }
+
+  .progress-bar {
+    height: 8px;
+    background: var(--bg-card);
+    border-radius: 100px;
+    overflow: hidden;
+    border: 1px solid var(--border);
+  }
+
+  .progress-fill {
+    height: 100%;
+    background: var(--gradient-primary);
+    border-radius: 100px;
+    transition: width 0.5s cubic-bezier(0.4, 0, 0.2, 1);
+  }
+
+  .image-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+    gap: 1.25rem;
+    margin-bottom: 3rem;
+  }
+
+  .image-card {
+    background: var(--bg-card);
+    border: 1px solid var(--border);
+    border-radius: var(--radius-lg);
+    overflow: hidden;
+    transition: all var(--transition-normal);
+  }
+
+  .image-card:hover {
+    border-color: var(--border-hover);
+  }
+
+  .image-card.has-image {
+    border-color: rgba(52, 211, 153, 0.3);
+  }
+
+  .image-preview {
+    aspect-ratio: 4 / 3;
+    overflow: hidden;
+    background: var(--bg-secondary);
+  }
+
+  .image-preview img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+  }
+
+  .image-empty {
+    width: 100%;
+    height: 100%;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 0.5rem;
+    color: var(--text-muted);
+    font-size: 0.85rem;
+  }
+
+  .image-info {
+    padding: 1rem 1.25rem;
+  }
+
+  .image-name {
+    font-size: 0.95rem;
+    font-weight: 600;
+    margin-bottom: 0.25rem;
+  }
+
+  .image-slug {
+    font-size: 0.75rem;
+    color: var(--text-muted);
+    background: var(--bg-secondary);
+    padding: 0.15rem 0.5rem;
+    border-radius: var(--radius-sm);
+  }
+
+  .image-actions {
+    display: flex;
+    gap: 0.5rem;
+    padding: 0 1.25rem 1.25rem;
+  }
+
+  .upload-btn {
+    cursor: pointer;
+    position: relative;
+  }
+
+  .file-input {
+    position: absolute;
+    inset: 0;
+    opacity: 0;
+    cursor: pointer;
+  }
+
+  .btn-sm {
+    padding: 0.4rem 0.75rem;
+    font-size: 0.8rem;
+    gap: 0.35rem;
+  }
+
+  .admin-help {
+    background: var(--bg-card);
+    border: 1px solid var(--border);
+    border-radius: var(--radius-lg);
+    padding: 2rem;
+  }
+
+  .admin-help h3 {
+    font-size: 1rem;
+    font-weight: 700;
+    margin-bottom: 1rem;
+  }
+
+  .admin-help ul {
+    list-style: none;
+    padding: 0;
+    display: flex;
+    flex-direction: column;
+    gap: 0.5rem;
+  }
+
+  .admin-help li {
+    color: var(--text-secondary);
+    font-size: 0.9rem;
+    padding-left: 1.25rem;
+    position: relative;
+  }
+
+  .admin-help li::before {
+    content: '→';
+    position: absolute;
+    left: 0;
+    color: var(--accent);
+  }
+
+  .admin-help code {
+    background: var(--bg-secondary);
+    padding: 0.1rem 0.4rem;
+    border-radius: var(--radius-sm);
+    font-size: 0.85rem;
+  }
+</style>
