@@ -47,12 +47,22 @@ Open [http://localhost:4321](http://localhost:4321)
 | GET | `/api/products` | List products (paginated, filterable) |
 | GET | `/api/products/featured` | Featured products |
 | GET | `/api/products/{slug}` | Product detail |
+| POST | `/api/products` | Create product |
+| PUT | `/api/products/{slug}` | Update product |
+| DELETE | `/api/products/{slug}` | Delete product |
 | GET | `/api/categories` | List categories |
 | GET | `/api/categories/{slug}` | Category detail |
+| POST | `/api/categories` | Create category |
+| PUT | `/api/categories/{slug}` | Update category |
+| DELETE | `/api/categories/{slug}` | Delete category |
 | GET | `/api/cart` | Get cart |
 | POST | `/api/cart` | Add to cart |
 | PUT | `/api/cart/{productId}` | Update quantity |
 | DELETE | `/api/cart/{productId}` | Remove from cart |
+| GET | `/api/images/products` | List products with image status |
+| POST | `/api/images/products/{id}` | Upload product image |
+| PUT | `/api/images/products/{id}/url` | Set image URL |
+| DELETE | `/api/images/products/{id}` | Remove product image |
 
 ### Query Parameters for `/api/products`
 
@@ -62,6 +72,12 @@ Open [http://localhost:4321](http://localhost:4321)
 - `sort` — price-asc, price-desc, rating, newest, popular
 - `minPrice` / `maxPrice` — price range
 - `page` / `pageSize` — pagination
+
+## Customization
+
+This shop is a **ready-to-use template** for any niche. See [docs/CUSTOMIZATION.md](docs/CUSTOMIZATION.md) for the full guide.
+
+**Quick version:** edit `web/src/lib/shop.config.ts` to rebrand, drop images into `web/public/images/products/`, edit seed data for your products, change CSS variables for colors. Full product and category CRUD is available via the API — no code changes needed to swap the catalog.
 
 ## Learning Path
 
