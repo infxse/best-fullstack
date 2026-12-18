@@ -98,6 +98,18 @@ const pageTitle = currentCategory
           </div>
 
           <div class="filter-group">
+            <h3 class="filter-title">Price Range</h3>
+            <div class="price-range-filter" id="price-range">
+              <div class="price-inputs">
+                <input type="number" id="price-min" placeholder="Min" min="0" step="10" class="price-input" />
+                <span style="color:var(--text-muted);">—</span>
+                <input type="number" id="price-max" placeholder="Max" min="0" step="10" class="price-input" />
+              </div>
+              <button id="apply-price" class="btn btn-secondary btn-sm" style="width:100%;margin-top:0.5rem;">Apply</button>
+            </div>
+          </div>
+
+          <div class="filter-group">
             <h3 class="filter-title">Tags</h3>
             <div class="filter-tags">
               {['new', 'bestseller', 'trending', 'sale', 'premium'].map(tag => (
@@ -165,6 +177,34 @@ const pageTitle = currentCategory
     </div>
   </section>
 </Layout>
+
+<script>
+  const applyPrice = document.getElementById('apply-price');
+  const priceMin = document.getElementById('price-min') as HTMLInputElement;
+  const priceMax = document.getElementById('price-max') as HTMLInputElement;
+
+  // Populate current values from URL
+  const params = new URLSearchParams(window.location.search);
+  if (params.get('minPrice')) priceMin.value = params.get('minPrice')!;
+  if (params.get('maxPrice')) priceMax.value = params.get('maxPrice')!;
+
+  applyPrice?.addEventListener('click', () => {
+    const url = new URL(window.location.href);
+    if (priceMin.value) url.searchParams.set('minPrice', priceMin.value);
+    else url.searchParams.delete('minPrice');
+    if (priceMax.value) url.searchParams.set('maxPrice', priceMax.value);
+    else url.searchParams.delete('maxPrice');
+    url.searchParams.set('page', '1');
+    window.location.href = url.toString();
+  });
+
+  // Apply on Enter key
+  [priceMin, priceMax].forEach(el => {
+    el?.addEventListener('keydown', (e: KeyboardEvent) => {
+      if (e.key === 'Enter') applyPrice?.click();
+    });
+  });
+</script>
 
 <style>
   .products-page {
@@ -264,6 +304,35 @@ const pageTitle = currentCategory
 
   .active-tag {
     box-shadow: 0 0 12px rgba(124, 92, 252, 0.3);
+  }
+
+  .price-inputs {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+  }
+
+  .price-input {
+    flex: 1;
+    background: var(--bg-card);
+    border: 1px solid var(--border);
+    border-radius: var(--radius-sm);
+    padding: 0.5rem 0.6rem;
+    color: var(--text-primary);
+    font-size: 0.85rem;
+    font-family: inherit;
+    width: 70px;
+    -moz-appearance: textfield;
+  }
+
+  .price-input::-webkit-inner-spin-button,
+  .price-input::-webkit-outer-spin-button {
+    -webkit-appearance: none;
+  }
+
+  .price-input:focus {
+    outline: none;
+    border-color: var(--accent);
   }
 
   .products-main {
