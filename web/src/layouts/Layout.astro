@@ -325,6 +325,40 @@ const { title = `${shop.name} — Premium Shop`, description = shop.description 
       (window as any).openCart = openCart;
       (window as any).quickView = quickView;
 
+      // Wishlist
+      function getWishlist(): number[] {
+        try { return JSON.parse(localStorage.getItem('wishlist') || '[]'); } catch { return []; }
+      }
+
+      function toggleWishlist(productId: number) {
+        const list = getWishlist();
+        const idx = list.indexOf(productId);
+        if (idx === -1) {
+          list.push(productId);
+          showToast('Added to wishlist!');
+        } else {
+          list.splice(idx, 1);
+          showToast('Removed from wishlist');
+        }
+        localStorage.setItem('wishlist', JSON.stringify(list));
+        updateWishlistBadge();
+        document.querySelectorAll(`[data-wishlist-id="${productId}"]`).forEach(el => {
+          el.classList.toggle('wishlisted', list.includes(productId));
+        });
+      }
+
+      function updateWishlistBadge() {
+        const badge = document.getElementById('wishlist-badge');
+        const count = getWishlist().length;
+        if (badge) {
+          badge.textContent = String(count);
+          badge.style.display = count > 0 ? 'flex' : 'none';
+        }
+      }
+
+      (window as any).toggleWishlist = toggleWishlist;
+      updateWishlistBadge();
+
       // Load cart on page load
       if (cartState.cartId) fetchCart();
     </script>

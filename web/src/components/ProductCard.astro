@@ -35,6 +35,16 @@ const fullStars = Math.floor(rating);
           {tagList.includes('trending') && <span class="badge badge-trending">Trending</span>}
         </div>
       )}
+      <button
+        class="product-card-wishlist"
+        data-wishlist-id={id}
+        onclick={`event.preventDefault();event.stopPropagation();window.toggleWishlist(${id})`}
+        aria-label="Add to wishlist"
+      >
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+          <path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z"/>
+        </svg>
+      </button>
       <div class="product-card-actions">
         <button
           class="product-card-quick-view"
@@ -83,6 +93,19 @@ const fullStars = Math.floor(rating);
     </div>
   </a>
 </article>
+
+<script>
+  function initWishlistHearts() {
+    try {
+      const list: number[] = JSON.parse(localStorage.getItem('wishlist') || '[]');
+      document.querySelectorAll('[data-wishlist-id]').forEach(el => {
+        const id = Number(el.getAttribute('data-wishlist-id'));
+        if (list.includes(id)) el.classList.add('wishlisted');
+      });
+    } catch {}
+  }
+  initWishlistHearts();
+</script>
 
 <style>
   .product-card {
@@ -170,6 +193,43 @@ const fullStars = Math.floor(rating);
     border-color: var(--border-hover);
     color: var(--text-primary);
     transform: scale(1.05);
+  }
+
+  .product-card-wishlist {
+    position: absolute;
+    top: 0.75rem;
+    right: 0.75rem;
+    width: 36px;
+    height: 36px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    background: rgba(10, 10, 15, 0.6);
+    backdrop-filter: blur(8px);
+    border: none;
+    border-radius: 50%;
+    color: var(--text-secondary);
+    opacity: 0;
+    transition: all var(--transition-fast);
+    z-index: 2;
+  }
+
+  .product-card:hover .product-card-wishlist {
+    opacity: 1;
+  }
+
+  .product-card-wishlist:hover {
+    color: var(--danger);
+    transform: scale(1.15);
+  }
+
+  .product-card-wishlist.wishlisted {
+    opacity: 1;
+    color: var(--danger);
+  }
+
+  .product-card-wishlist.wishlisted svg {
+    fill: currentColor;
   }
 
   .product-card-body {
