@@ -1,0 +1,150 @@
+---
+---
+<section class="newsletter-section">
+  <div class="newsletter-bg">
+    <div class="newsletter-orb-1"></div>
+    <div class="newsletter-orb-2"></div>
+  </div>
+  <div class="container newsletter-content">
+    <div class="newsletter-icon">
+      <svg width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5">
+        <path d="M4 4h16c1.1 0 2 .9 2 2v12c0 1.1-.9 2-2 2H4c-1.1 0-2-.9-2-2V6c0-1.1.9-2 2-2z"/>
+        <polyline points="22,6 12,13 2,6"/>
+      </svg>
+    </div>
+    <h2 class="newsletter-title">Stay in the loop</h2>
+    <p class="newsletter-desc">Get notified about new arrivals, exclusive deals, and curated collections.</p>
+    <form class="newsletter-form" id="newsletter-form">
+      <div class="newsletter-input-group">
+        <input type="email" placeholder="Enter your email" class="newsletter-input" required />
+        <button type="submit" class="btn btn-primary">
+          Subscribe
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M5 12h14M12 5l7 7-7 7"/></svg>
+        </button>
+      </div>
+    </form>
+    <p class="newsletter-privacy">No spam, ever. Unsubscribe anytime.</p>
+  </div>
+</section>
+
+<script>
+  document.getElementById('newsletter-form')?.addEventListener('submit', (e) => {
+    e.preventDefault();
+    const form = e.target as HTMLFormElement;
+    const input = form.querySelector('input') as HTMLInputElement;
+    const btn = form.querySelector('button') as HTMLButtonElement;
+
+    btn.innerHTML = `
+      <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="var(--success)" stroke-width="2"><path d="M20 6L9 17l-5-5"/></svg>
+      Subscribed!`;
+    btn.style.background = 'rgba(52, 211, 153, 0.15)';
+    btn.style.color = 'var(--success)';
+    input.disabled = true;
+    btn.disabled = true;
+  });
+</script>
+
+<style>
+  .newsletter-section {
+    position: relative;
+    padding: 5rem 0;
+    overflow: hidden;
+  }
+
+  .newsletter-bg {
+    position: absolute;
+    inset: 0;
+  }
+
+  .newsletter-orb-1 {
+    position: absolute;
+    width: 400px;
+    height: 400px;
+    background: radial-gradient(circle, rgba(124, 92, 252, 0.1) 0%, transparent 70%);
+    top: -100px;
+    right: 10%;
+    animation: float 8s ease-in-out infinite;
+  }
+
+  .newsletter-orb-2 {
+    position: absolute;
+    width: 300px;
+    height: 300px;
+    background: radial-gradient(circle, rgba(0, 194, 255, 0.06) 0%, transparent 70%);
+    bottom: -100px;
+    left: 10%;
+    animation: float 8s ease-in-out infinite;
+    animation-delay: -3s;
+  }
+
+  .newsletter-content {
+    position: relative;
+    text-align: center;
+    max-width: 540px;
+    margin: 0 auto;
+  }
+
+  .newsletter-icon {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 64px;
+    height: 64px;
+    background: var(--accent-glow);
+    border-radius: var(--radius-lg);
+    color: var(--accent-light);
+    margin-bottom: 1.5rem;
+  }
+
+  .newsletter-title {
+    font-size: 2rem;
+    font-weight: 800;
+    letter-spacing: -0.02em;
+    margin-bottom: 0.75rem;
+  }
+
+  .newsletter-desc {
+    color: var(--text-secondary);
+    font-size: 1rem;
+    margin-bottom: 2rem;
+  }
+
+  .newsletter-form {
+    margin-bottom: 1rem;
+  }
+
+  .newsletter-input-group {
+    display: flex;
+    gap: 0.5rem;
+    background: var(--bg-card);
+    border: 1px solid var(--border);
+    border-radius: var(--radius-md);
+    padding: 0.35rem;
+  }
+
+  .newsletter-input {
+    flex: 1;
+    background: none;
+    border: none;
+    outline: none;
+    color: var(--text-primary);
+    font-size: 0.95rem;
+    padding: 0.5rem 0.75rem;
+    font-family: inherit;
+  }
+
+  .newsletter-input::placeholder {
+    color: var(--text-muted);
+  }
+
+  .newsletter-privacy {
+    font-size: 0.75rem;
+    color: var(--text-muted);
+  }
+
+  @media (max-width: 640px) {
+    .newsletter-input-group {
+      flex-direction: column;
+    }
+  }
+</style>

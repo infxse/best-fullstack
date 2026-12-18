@@ -1,4 +1,6 @@
 ---
+import ProductImage from './ProductImage.astro';
+
 interface Props {
   id: number;
   name: string;
@@ -23,13 +25,7 @@ const fullStars = Math.floor(rating);
 <article class={`product-card animate-fade-in-up stagger-${Math.min(index + 1, 6)}`}>
   <a href={`/products/${slug}`} class="product-card-link">
     <div class="product-card-image">
-      <div class="product-image-placeholder">
-        <svg width="48" height="48" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1" style="opacity:0.15;">
-          <rect x="3" y="3" width="18" height="18" rx="2"/>
-          <circle cx="8.5" cy="8.5" r="1.5"/>
-          <path d="M21 15l-5-5L5 21"/>
-        </svg>
-      </div>
+      <ProductImage name={name} categoryName={categoryName} />
       {tagList.length > 0 && (
         <div class="product-badges">
           {tagList.includes('new') && <span class="badge badge-new">New</span>}

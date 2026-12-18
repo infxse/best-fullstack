@@ -4,16 +4,22 @@ import Layout from '../layouts/Layout.astro';
 import Hero from '../components/Hero.astro';
 import ProductCard from '../components/ProductCard.astro';
 import CategoryCard from '../components/CategoryCard.astro';
-import { getFeaturedProducts, getCategories } from '../lib/api';
+import Newsletter from '../components/Newsletter.astro';
+import { getFeaturedProducts, getCategories, getProducts } from '../lib/api';
 
 let products: any[] = [];
 let categories: any[] = [];
+let trendingProducts: any[] = [];
 
 try {
-  [products, categories] = await Promise.all([
+  const [featured, cats, trending] = await Promise.all([
     getFeaturedProducts(),
     getCategories(),
+    getProducts({ tag: 'bestseller', pageSize: '8' }),
   ]);
+  products = featured;
+  categories = cats;
+  trendingProducts = trending.items;
 } catch (e) {
   // API not available during build
 }
@@ -82,6 +88,47 @@ try {
       </div>
     </section>
   )}
+
+  <!-- Trending / Best Sellers Scroll -->
+  {trendingProducts.length > 0 && (
+    <section class="section">
+      <div class="container">
+        <div class="section-header">
+          <div>
+            <h2 class="section-title">Trending Now</h2>
+            <p class="section-subtitle">What everyone's buying</p>
+          </div>
+          <a href="/products?tag=bestseller" class="btn btn-secondary">
+            See All
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M5 12h14M12 5l7 7-7 7"/></svg>
+          </a>
+        </div>
+      </div>
+      <div class="trending-scroll">
+        <div class="trending-track">
+          {trendingProducts.map((p, i) => (
+            <div class="trending-item" style={`animation-delay: ${i * 0.08}s;`}>
+              <ProductCard
+                id={p.id}
+                name={p.name}
+                slug={p.slug}
+                price={p.price}
+                compareAtPrice={p.compareAtPrice}
+                imageUrl={p.imageUrl}
+                rating={p.rating}
+                reviewCount={p.reviewCount}
+                categoryName={p.categoryName}
+                tags={p.tags}
+                index={i}
+              />
+            </div>
+          ))}
+        </div>
+      </div>
+    </section>
+  )}
+
+  <Newsletter />
 
   <!-- CTA Banner -->
   <section class="section">
@@ -182,10 +229,38 @@ try {
     animation: float 6s ease-in-out infinite;
   }
 
+  .trending-scroll {
+    overflow-x: auto;
+    padding: 0 1.5rem 1rem;
+    scrollbar-width: none;
+    -ms-overflow-style: none;
+  }
+
+  .trending-scroll::-webkit-scrollbar {
+    display: none;
+  }
+
+  .trending-track {
+    display: flex;
+    gap: 1.25rem;
+    padding-right: 1.5rem;
+  }
+
+  .trending-item {
+    min-width: 300px;
+    max-width: 300px;
+    flex-shrink: 0;
+  }
+
   @media (max-width: 640px) {
     .section-header {
       flex-direction: column;
       align-items: flex-start;
+    }
+
+    .trending-item {
+      min-width: 260px;
+      max-width: 260px;
     }
 
     .cta-banner {
