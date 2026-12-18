@@ -1,6 +1,26 @@
 @import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800;900&display=swap');
 
+/* ─────────────────────────────────────────────────────
+   SHOP BLUEPRINT — THEME CONFIGURATION
+
+   Change these CSS variables to rebrand the entire shop.
+   The whole UI reads from these values — no need to edit
+   individual components.
+
+   ACCENT COLOR: Change --accent and update all matching
+   rgba() values. For example, for orange (#f97316):
+     --accent: #f97316;
+     --accent-light: #fb923c;
+     --accent-dark: #ea580c;
+     --accent-glow: rgba(249, 115, 22, 0.15);
+     --gradient-primary: linear-gradient(135deg, #f97316 0%, #fbbf24 100%);
+
+   LIGHT THEME: Swap bg-primary to white, text-primary
+   to dark, and adjust card/border colors. See docs/CUSTOMIZATION.md.
+   ───────────────────────────────────────────────────── */
+
 :root {
+  /* Background layers (darkest → lightest) */
   --bg-primary: #0a0a0f;
   --bg-secondary: #12121a;
   --bg-card: #16161f;
@@ -9,28 +29,34 @@
   --border: #2a2a3a;
   --border-hover: #3a3a4f;
 
+  /* Text hierarchy */
   --text-primary: #f0f0f5;
   --text-secondary: #a0a0b8;
   --text-muted: #6b6b82;
 
+  /* Brand accent — change this to match your brand */
   --accent: #7c5cfc;
   --accent-light: #9d84fd;
   --accent-dark: #5b3de0;
   --accent-glow: rgba(124, 92, 252, 0.15);
 
+  /* Semantic colors */
   --success: #34d399;
   --warning: #fbbf24;
   --danger: #f87171;
 
+  /* Gradients — update accent colors here too */
   --gradient-primary: linear-gradient(135deg, #7c5cfc 0%, #00c2ff 100%);
   --gradient-hero: linear-gradient(135deg, #0a0a0f 0%, #1a1030 50%, #0a0a0f 100%);
   --gradient-card: linear-gradient(145deg, rgba(124, 92, 252, 0.08) 0%, rgba(0, 194, 255, 0.04) 100%);
 
+  /* Shadows */
   --shadow-sm: 0 1px 3px rgba(0, 0, 0, 0.3);
   --shadow-md: 0 4px 16px rgba(0, 0, 0, 0.4);
   --shadow-lg: 0 8px 32px rgba(0, 0, 0, 0.5);
   --shadow-glow: 0 0 40px rgba(124, 92, 252, 0.2);
 
+  /* Layout */
   --radius-sm: 8px;
   --radius-md: 12px;
   --radius-lg: 16px;

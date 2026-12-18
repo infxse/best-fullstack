@@ -1,6 +1,29 @@
-# VØLT — Premium Fullstack Shop
+# Shop Blueprint — Fullstack E-Commerce Skeleton
 
-A modern e-commerce storefront built with **Astro 7** and **.NET 11**, featuring a dark-themed UI with smooth animations, product catalog, cart functionality, search, and filtering.
+A **ready-to-use shop template** built with **Astro 7** and **.NET 11**. Clone it, rebrand it, fill in your products — works for any niche: clothing, tech, food, music, supplements, you name it.
+
+Everything is wired up: product catalog, cart, search, filters, wishlist, admin image manager, and full CRUD API. Just swap the config, drop in your images, and you have a shop.
+
+## Quick Setup (Rebrand in 60 seconds)
+
+```bash
+# 1. Run the interactive setup wizard
+node scripts/setup.mjs
+
+# 2. Edit seed data with your products
+#    → api/Data/SeedData.cs
+
+# 3. Drop product images into
+#    → web/public/images/products/{product-slug}.jpg
+
+# 4. Change accent color in
+#    → web/src/styles/global.css (CSS variables at the top)
+
+# 5. Delete the database and restart
+rm api/shop.db
+```
+
+Or manage everything at runtime via the API — no code changes needed.
 
 ## Tech Stack
 
@@ -11,17 +34,34 @@ A modern e-commerce storefront built with **Astro 7** and **.NET 11**, featuring
 | Database | SQLite via EF Core — zero-config, file-based |
 | Styling | Custom CSS — animations, glass morphism, gradients |
 
-## Features
+## What's Included
 
-- Product catalog with 20 curated products across 5 categories
-- Full-text search with filters (category, price, tags, sort)
-- Product detail pages with reviews and related products
+**Storefront:**
+- Product catalog with categories, filters, sorting, and pagination
+- Full-text search with instant live results (Cmd+K)
+- Product detail pages with reviews, related products, share button
 - Shopping cart with slide-out drawer and quantity controls
-- Toast notifications for cart actions
-- Responsive design with mobile-first approach
-- Dark theme with accent gradients
-- Keyboard shortcut `Cmd+K` for search
-- Animated page transitions
+- Wishlist (heart toggle, localStorage, dedicated page)
+- Recently viewed products on homepage
+- Quick View modal — preview products without navigating
+- About page, Contact page with form
+- Smooth page transitions (Astro View Transitions)
+- Mobile hamburger menu, back-to-top button
+- Dark theme with CSS custom properties (easy to retheme)
+
+**Admin / API:**
+- Full product CRUD (create, update, delete via API)
+- Full category CRUD
+- Image management: upload files, set URLs, or drop into folder
+- Admin image dashboard at `/admin/images`
+- Cart with session-based persistence
+
+**Customization:**
+- Central config file (`shop.config.ts`) — name, tagline, currency, nav, hero, footer
+- Interactive setup wizard (`node scripts/setup.mjs`)
+- Example configs for protein shop, music shop, fashion boutique
+- CSS variables for complete color/theme control
+- 20+ category icon options
 
 ## Quick Start
 
@@ -73,11 +113,48 @@ Open [http://localhost:4321](http://localhost:4321)
 - `minPrice` / `maxPrice` — price range
 - `page` / `pageSize` — pagination
 
-## Customization
+## Customization Guide
 
-This shop is a **ready-to-use template** for any niche. See [docs/CUSTOMIZATION.md](docs/CUSTOMIZATION.md) for the full guide.
+| What to change | Where |
+|----------------|-------|
+| Shop name, tagline, hero text | `web/src/lib/shop.config.ts` |
+| Accent color & theme | `web/src/styles/global.css` (CSS variables at top) |
+| Products & categories | `api/Data/SeedData.cs` or via API |
+| Product images | `web/public/images/products/{slug}.jpg` or upload via API |
+| About page content | `web/src/pages/about.astro` |
+| Contact info | `web/src/pages/contact.astro` |
+| Favicon | `web/public/favicon.svg` |
 
-**Quick version:** edit `web/src/lib/shop.config.ts` to rebrand, drop images into `web/public/images/products/`, edit seed data for your products, change CSS variables for colors. Full product and category CRUD is available via the API — no code changes needed to swap the catalog.
+See [docs/CUSTOMIZATION.md](docs/CUSTOMIZATION.md) for the full guide with examples.
+
+## Project Structure
+
+```
+best-fullstack/
+├── api/                        # .NET 11 Web API
+│   ├── Controllers/            # API endpoints (Products, Categories, Cart, Images)
+│   ├── Data/
+│   │   ├── SeedData.cs         # ← EDIT: Your products & categories go here
+│   │   └── ShopContext.cs      # EF Core database context
+│   ├── Models/                 # Entity models (Product, Category, Review)
+│   └── Dtos/                   # Request/response DTOs
+├── web/                        # Astro 7 Frontend
+│   ├── src/
+│   │   ├── lib/
+│   │   │   ├── shop.config.ts  # ← EDIT: Shop name, currency, hero, nav, footer
+│   │   │   └── api.ts          # Server-side API client
+│   │   ├── components/         # Reusable UI (Navbar, Hero, ProductCard, etc.)
+│   │   ├── layouts/            # Layout with cart drawer, quick view, transitions
+│   │   ├── pages/              # File-based routing (/, /products, /about, etc.)
+│   │   └── styles/
+│   │       └── global.css      # ← EDIT: Theme colors (CSS variables at top)
+│   └── public/
+│       └── images/products/    # ← DROP: Product images here ({slug}.jpg)
+├── scripts/
+│   ├── setup.mjs               # Interactive rebranding wizard
+│   └── examples/               # Example configs (protein, music, fashion)
+└── docs/                       # Learning guides & exercises
+```
 
 ## Learning Path
 

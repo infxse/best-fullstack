@@ -1,9 +1,19 @@
+// ─────────────────────────────────────────────
+// SHOP BLUEPRINT — Edit this file to rebrand
+// Run `node scripts/setup.mjs` for a guided setup
+// ─────────────────────────────────────────────
+
 export const shop = {
-  name: "VØLT",
-  tagline: "Discover Products That Inspire.",
-  description: "Curated selection of premium products from the world's finest brands.",
-  badge: "New Collection 2027",
+  // TODO: Replace with your shop name
+  name: "MYBRAND",
+  tagline: "Your tagline goes here.",
+  description: "A short description of your shop for search engines and social sharing.",
+  badge: "Now Open",
+
+  // Currency: change code, symbol, and locale together
+  // Examples: USD/$, EUR/€, GBP/£, CHF/CHF, JPY/¥
   currency: { code: "USD", symbol: "$", locale: "en-US" },
+
   nav: {
     links: [
       { label: "Home", href: "/" },
@@ -12,15 +22,17 @@ export const shop = {
       { label: "Sale", href: "/products?tag=sale" },
     ],
   },
+
   hero: {
-    heading: "Discover Products",
-    headingAccent: "That Inspire.",
-    subtitle: "Curated selection of premium products from the world's finest brands. Quality you can feel, design you can see.",
-    cta: { label: "Explore Collection", href: "/products" },
+    heading: "Your Headline",
+    headingAccent: "Goes Here.",
+    subtitle: "Write a compelling subtitle for your hero section. Two sentences work best — describe what makes your shop special.",
+    cta: { label: "Shop Now", href: "/products" },
     ctaSecondary: { label: "Best Sellers", href: "/products?tag=bestseller" },
   },
+
   footer: {
-    tagline: "Premium products, curated for you.",
+    tagline: "Your footer tagline.",
     columns: [
       {
         title: "Shop",
@@ -40,6 +52,7 @@ export const shop = {
       },
     ],
   },
+
   images: {
     placeholder: "svg",
     productDir: "/images/products/",
