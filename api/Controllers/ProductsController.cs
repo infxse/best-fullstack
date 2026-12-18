@@ -107,4 +107,79 @@ public class ProductsController : ControllerBase
 
         return Ok(dto);
     }
+
+    [HttpPost]
+    public async Task<ActionResult<ProductDetailDto>> CreateProduct([FromBody] CreateProductRequest request)
+    {
+        var category = await _db.Categories.FindAsync(request.CategoryId);
+        if (category is null) return BadRequest(new { error = "Category not found" });
+
+        var slug = request.Slug ?? request.Name.ToLowerInvariant()
+            .Replace(" ", "-").Replace("&", "and")
+            .Replace("'", "").Replace("/", "-");
+
+        if (await _db.Products.AnyAsync(p => p.Slug == slug))
+            return BadRequest(new { error = $"Slug '{slug}' already exists" });
+
+        var product = new Models.Product
+        {
+            Name = request.Name,
+            Slug = slug,
+            Description = request.Description,
+            Price = request.Price,
+            CompareAtPrice = request.CompareAtPrice,
+            ImageUrl = request.ImageUrl ?? $"/images/products/{slug}.jpg",
+            Tags = request.Tags ?? "",
+            IsFeatured = request.IsFeatured,
+            CategoryId = request.CategoryId,
+            CreatedAt = DateTime.UtcNow,
+        };
+
+        _db.Products.Add(product);
+        await _db.SaveChangesAsync();
+
+        return Created($"/api/products/{product.Slug}", new ProductDetailDto(
+            product.Id, product.Name, product.Slug, product.Description,
+            product.Price, product.CompareAtPrice, product.ImageUrl, product.ImageAlt,
+            product.IsFeatured, product.InStock, product.StockCount,
+            product.Rating, product.ReviewCount,
+            category.Name, category.Slug, product.Tags, []));
+    }
+
+    [HttpPut("{slug}")]
+    public async Task<IActionResult> UpdateProduct(string slug, [FromBody] UpdateProductRequest request)
+    {
+        var product = await _db.Products.Include(p => p.Category).FirstOrDefaultAsync(p => p.Slug == slug);
+        if (product is null) return NotFound();
+
+        if (request.Name is not null) product.Name = request.Name;
+        if (request.Description is not null) product.Description = request.Description;
+        if (request.Price.HasValue) product.Price = request.Price.Value;
+        if (request.CompareAtPrice.HasValue) product.CompareAtPrice = request.CompareAtPrice.Value;
+        if (request.ImageUrl is not null) product.ImageUrl = request.ImageUrl;
+        if (request.Tags is not null) product.Tags = request.Tags;
+        if (request.IsFeatured.HasValue) product.IsFeatured = request.IsFeatured.Value;
+        if (request.InStock.HasValue) product.InStock = request.InStock.Value;
+        if (request.StockCount.HasValue) product.StockCount = request.StockCount.Value;
+        if (request.CategoryId.HasValue)
+        {
+            var category = await _db.Categories.FindAsync(request.CategoryId.Value);
+            if (category is null) return BadRequest(new { error = "Category not found" });
+            product.CategoryId = request.CategoryId.Value;
+        }
+
+        await _db.SaveChangesAsync();
+        return Ok(new { updated = true, slug = product.Slug });
+    }
+
+    [HttpDelete("{slug}")]
+    public async Task<IActionResult> DeleteProduct(string slug)
+    {
+        var product = await _db.Products.FirstOrDefaultAsync(p => p.Slug == slug);
+        if (product is null) return NotFound();
+
+        _db.Products.Remove(product);
+        await _db.SaveChangesAsync();
+        return NoContent();
+    }
 }

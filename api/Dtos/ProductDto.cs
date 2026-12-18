@@ -72,3 +72,28 @@ public record CartItemDto(
 
 public record AddToCartRequest(int ProductId, int Quantity = 1);
 public record UpdateCartRequest(int Quantity);
+
+public record CreateProductRequest(
+    string Name,
+    string? Slug,
+    string Description,
+    decimal Price,
+    decimal? CompareAtPrice,
+    string? ImageUrl,
+    string? Tags,
+    bool IsFeatured,
+    int CategoryId
+);
+
+public record UpdateProductRequest(
+    string? Name,
+    string? Description,
+    decimal? Price,
+    decimal? CompareAtPrice,
+    string? ImageUrl,
+    string? Tags,
+    bool? IsFeatured,
+    bool? InStock,
+    int? StockCount,
+    int? CategoryId
+);
