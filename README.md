@@ -1,5 +1,7 @@
 # VØLT — Fullstack E-Commerce Blueprint
 
+fully written with claude to test it's capabilities.
+
 A **ready-to-use shop skeleton** built with **Astro 7** and **.NET 11**. Clone it, fill in your products — works for any niche: clothing, tech, food, music, supplements, you name it. VØLT is the name, the blueprint is the game.
 
 Everything is wired up: product catalog, cart, search, filters, wishlist, admin image manager, and full CRUD API. Just swap the config, drop in your images, and you have a shop.
