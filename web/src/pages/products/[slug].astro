@@ -223,7 +223,7 @@ const discount = product.compareAtPrice
 
   <script>
     document.addEventListener('astro:page-load', () => {
-      const slug = location.pathname.split('/products/')[1];
+      const slug = decodeURIComponent(location.pathname.split('/products/')[1] ?? '').replace(/\/$/, '');
       if (!slug) return;
       try {
         const recent: string[] = JSON.parse(localStorage.getItem('recentlyViewed') || '[]');
