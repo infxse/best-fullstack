@@ -2,7 +2,7 @@
 export const prerender = false;
 import Layout from '../../layouts/Layout.astro';
 import { shop } from '../../lib/shop.config';
-import { fetchApi } from '../../lib/api';
+import { ApiError, fetchApi } from '../../lib/api';
 
 interface ProductImage {
   id: number;
@@ -14,8 +14,11 @@ interface ProductImage {
 
 let products: ProductImage[] = [];
 try {
-  products = await fetchApi<ProductImage[]>('/images/products');
+  // Server-side requests do not carry the visitor's cookie by themselves.
+  products = await fetchApi<ProductImage[]>('/images/products', Astro.request.headers.get('cookie'));
 } catch (e) {
+  if (e instanceof ApiError && e.status === 401) return Astro.redirect('/login');
+  if (e instanceof ApiError && e.status === 403) return new Response('Admins only', { status: 403 });
   // API not available
 }
 ---
@@ -103,64 +106,66 @@ try {
   </section>
 
   <script>
-    document.querySelectorAll('.file-input').forEach(input => {
-      input.addEventListener('change', async (e) => {
-        const target = e.target as HTMLInputElement;
-        const file = target.files?.[0];
-        if (!file) return;
-        const productId = target.dataset.productId;
-        const formData = new FormData();
-        formData.append('file', file);
+    document.addEventListener('astro:page-load', () => {
+      document.querySelectorAll('.file-input').forEach(input => {
+        input.addEventListener('change', async (e) => {
+          const target = e.target as HTMLInputElement;
+          const file = target.files?.[0];
+          if (!file) return;
+          const productId = target.dataset.productId;
+          const formData = new FormData();
+          formData.append('file', file);
 
-        const card = target.closest('.image-card') as HTMLElement;
-        card.style.opacity = '0.5';
+          const card = target.closest('.image-card') as HTMLElement;
+          card.style.opacity = '0.5';
 
-        try {
-          const res = await fetch(`/api/images/products/${productId}`, {
-            method: 'POST',
-            body: formData,
-          });
-          if (res.ok) {
-            window.location.reload();
-          } else {
-            const err = await res.json();
-            alert(err.error || 'Upload failed');
+          try {
+            const res = await fetch(`/api/images/products/${productId}`, {
+              method: 'POST',
+              body: formData,
+            });
+            if (res.ok) {
+              window.location.reload();
+            } else {
+              const err = await res.json();
+              alert(err.error || 'Upload failed');
+            }
+          } catch {
+            alert('Upload failed — is the API running?');
           }
-        } catch {
-          alert('Upload failed — is the API running?');
-        }
-        card.style.opacity = '1';
+          card.style.opacity = '1';
+        });
       });
-    });
 
-    document.querySelectorAll('.url-btn').forEach(btn => {
-      btn.addEventListener('click', async () => {
-        const productId = (btn as HTMLElement).dataset.productId;
-        const url = prompt('Enter image URL:');
-        if (!url) return;
-        try {
-          const res = await fetch(`/api/images/products/${productId}/url`, {
-            method: 'PUT',
-            headers: { 'Content-Type': 'application/json' },
-            body: JSON.stringify({ imageUrl: url }),
-          });
-          if (res.ok) window.location.reload();
-        } catch {
-          alert('Failed to set URL');
-        }
+      document.querySelectorAll('.url-btn').forEach(btn => {
+        btn.addEventListener('click', async () => {
+          const productId = (btn as HTMLElement).dataset.productId;
+          const url = prompt('Enter image URL:');
+          if (!url) return;
+          try {
+            const res = await fetch(`/api/images/products/${productId}/url`, {
+              method: 'PUT',
+              headers: { 'Content-Type': 'application/json' },
+              body: JSON.stringify({ imageUrl: url }),
+            });
+            if (res.ok) window.location.reload();
+          } catch {
+            alert('Failed to set URL');
+          }
+        });
       });
-    });
 
-    document.querySelectorAll('.remove-btn').forEach(btn => {
-      btn.addEventListener('click', async () => {
-        const productId = (btn as HTMLElement).dataset.productId;
-        if (!confirm('Remove this image?')) return;
-        try {
-          await fetch(`/api/images/products/${productId}`, { method: 'DELETE' });
-          window.location.reload();
-        } catch {
-          alert('Failed to remove image');
-        }
+      document.querySelectorAll('.remove-btn').forEach(btn => {
+        btn.addEventListener('click', async () => {
+          const productId = (btn as HTMLElement).dataset.productId;
+          if (!confirm('Remove this image?')) return;
+          try {
+            await fetch(`/api/images/products/${productId}`, { method: 'DELETE' });
+            window.location.reload();
+          } catch {
+            alert('Failed to remove image');
+          }
+        });
       });
     });
   </script>
