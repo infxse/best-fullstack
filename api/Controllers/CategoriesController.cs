@@ -16,9 +16,7 @@ public class CategoriesController : ControllerBase
     public async Task<ActionResult<List<CategoryDto>>> GetCategories()
     {
         var categories = await _db.Categories
-            .Select(c => new CategoryDto(
-                c.Id, c.Name, c.Slug, c.Description, c.Icon,
-                c.Products.Count))
+            .Select(Mapping.ToCategoryDto)
             .ToListAsync();
 
         return Ok(categories);
@@ -29,9 +27,7 @@ public class CategoriesController : ControllerBase
     {
         var category = await _db.Categories
             .Where(c => c.Slug == slug)
-            .Select(c => new CategoryDto(
-                c.Id, c.Name, c.Slug, c.Description, c.Icon,
-                c.Products.Count))
+            .Select(Mapping.ToCategoryDto)
             .FirstOrDefaultAsync();
 
         if (category is null) return NotFound();
@@ -90,6 +86,3 @@ public class CategoriesController : ControllerBase
         return NoContent();
     }
 }
-
-public record CreateCategoryRequest(string Name, string? Slug, string? Description, string? Icon);
-public record UpdateCategoryRequest(string? Name, string? Description, string? Icon);

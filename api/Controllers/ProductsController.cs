@@ -57,11 +57,7 @@ public class ProductsController : ControllerBase
         var products = await query
             .Skip((page - 1) * pageSize)
             .Take(pageSize)
-            .Select(p => new ProductListDto(
-                p.Id, p.Name, p.Slug, p.Description,
-                p.Price, p.CompareAtPrice, p.ImageUrl,
-                p.IsFeatured, p.InStock, p.Rating, p.ReviewCount,
-                p.Category.Name, p.Category.Slug, p.Tags))
+            .Select(Mapping.ToListDto)
             .ToListAsync();
 
         return Ok(new PaginatedResult<ProductListDto>(products, totalCount, page, pageSize, totalPages));
@@ -75,11 +71,7 @@ public class ProductsController : ControllerBase
             .Where(p => p.IsFeatured)
             .OrderByDescending(p => p.Rating)
             .Take(6)
-            .Select(p => new ProductListDto(
-                p.Id, p.Name, p.Slug, p.Description,
-                p.Price, p.CompareAtPrice, p.ImageUrl,
-                p.IsFeatured, p.InStock, p.Rating, p.ReviewCount,
-                p.Category.Name, p.Category.Slug, p.Tags))
+            .Select(Mapping.ToListDto)
             .ToListAsync();
 
         return Ok(products);
@@ -95,17 +87,7 @@ public class ProductsController : ControllerBase
 
         if (product is null) return NotFound();
 
-        var dto = new ProductDetailDto(
-            product.Id, product.Name, product.Slug, product.Description,
-            product.Price, product.CompareAtPrice, product.ImageUrl, product.ImageAlt,
-            product.IsFeatured, product.InStock, product.StockCount,
-            product.Rating, product.ReviewCount,
-            product.Category.Name, product.Category.Slug, product.Tags,
-            product.Reviews.OrderByDescending(r => r.CreatedAt)
-                .Select(r => new ReviewDto(r.Id, r.Author, r.Content, r.Rating, r.CreatedAt))
-                .ToList());
-
-        return Ok(dto);
+        return Ok(product.ToDetailDto());
     }
 
     [HttpPost]
@@ -138,12 +120,8 @@ public class ProductsController : ControllerBase
         _db.Products.Add(product);
         await _db.SaveChangesAsync();
 
-        return Created($"/api/products/{product.Slug}", new ProductDetailDto(
-            product.Id, product.Name, product.Slug, product.Description,
-            product.Price, product.CompareAtPrice, product.ImageUrl, product.ImageAlt,
-            product.IsFeatured, product.InStock, product.StockCount,
-            product.Rating, product.ReviewCount,
-            category.Name, category.Slug, product.Tags, []));
+        product.Category = category;
+        return Created($"/api/products/{product.Slug}", product.ToDetailDto());
     }
 
     [HttpPut("{slug}")]
