@@ -65,4 +65,30 @@ public class WriteTests : IAsyncLifetime
         (await _client.DeleteAsync("/api/images/products/1")).EnsureSuccessStatusCode();
         Assert.False(File.Exists(path));
     }
+
+    private async Task Upload(string type)
+    {
+        var file = new ByteArrayContent([1, 2, 3]);
+        file.Headers.ContentType = new MediaTypeHeaderValue(type);
+        using var form = new MultipartFormDataContent { { file, "file", "x" } };
+        (await _client.PostAsync("/api/images/products/1", form)).EnsureSuccessStatusCode();
+    }
+
+    [Fact]
+    public async Task Replacing_an_image_deletes_the_old_format()
+    {
+        await Upload("image/jpeg");
+        await Upload("image/png");
+        Assert.Equal("sample-product-one.png", Path.GetFileName(Assert.Single(Directory.GetFiles(_shop.ImagesDir))));
+    }
+
+    [Fact]
+    public async Task Removing_an_external_image_does_not_bring_back_an_old_upload()
+    {
+        await Upload("image/jpeg");
+        (await _client.PutAsJsonAsync("/api/images/products/1/url", new { imageUrl = "https://example.com/a.jpg" }))
+            .EnsureSuccessStatusCode();
+        (await _client.DeleteAsync("/api/images/products/1")).EnsureSuccessStatusCode();
+        Assert.Empty(Directory.GetFiles(_shop.ImagesDir));
+    }
 }
