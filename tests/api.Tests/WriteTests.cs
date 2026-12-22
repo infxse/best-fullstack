@@ -1,0 +1,54 @@
+using System.Net;
+using System.Net.Http.Headers;
+using System.Net.Http.Json;
+using api.Dtos;
+
+namespace api.Tests;
+
+public class WriteTests : IDisposable
+{
+    private readonly ShopFactory _shop = new();
+    private readonly HttpClient _client;
+
+    public WriteTests() => _client = _shop.CreateClient();
+    public void Dispose() => _shop.Dispose();
+
+    private object NewProduct(string? slug = null) =>
+        new { name = "Tom & Jerry's Mug", slug, description = "d", price = 5, categoryId = 1 };
+
+    [Theory]
+    [InlineData(null, "tom-and-jerrys-mug")]
+    [InlineData("../../etc/passwd", "etc-passwd")]
+    public async Task Creates_products_with_safe_slugs(string? slug, string expected)
+    {
+        var response = await _client.PostAsJsonAsync("/api/products", NewProduct(slug));
+        var product = await response.Content.ReadFromJsonAsync<ProductDetailDto>();
+        Assert.Equal(expected, product!.Slug);
+    }
+
+    [Fact]
+    public async Task Rejects_invalid_products() =>
+        Assert.Equal(HttpStatusCode.BadRequest, (await _client.PostAsJsonAsync("/api/products",
+            new { name = "", description = "d", price = -1, categoryId = 1 })).StatusCode);
+
+    [Theory]
+    [InlineData("/images/products/../../../secret.txt")]
+    [InlineData("javascript:alert(1)")]
+    public async Task Rejects_dangerous_image_urls(string imageUrl) =>
+        Assert.Equal(HttpStatusCode.BadRequest,
+            (await _client.PutAsJsonAsync("/api/images/products/1/url", new { imageUrl })).StatusCode);
+
+    [Fact]
+    public async Task Uploads_and_removes_an_image()
+    {
+        var file = new ByteArrayContent([1, 2, 3]);
+        file.Headers.ContentType = new MediaTypeHeaderValue("image/png");
+        using var form = new MultipartFormDataContent { { file, "file", "x.png" } };
+        (await _client.PostAsync("/api/images/products/1", form)).EnsureSuccessStatusCode();
+        var path = Path.Combine(_shop.ImagesDir, "sample-product-one.png");
+        Assert.True(File.Exists(path));
+
+        (await _client.DeleteAsync("/api/images/products/1")).EnsureSuccessStatusCode();
+        Assert.False(File.Exists(path));
+    }
+}

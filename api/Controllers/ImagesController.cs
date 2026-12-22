@@ -1,6 +1,8 @@
 namespace api.Controllers;
 
 using api.Data;
+using api.Dtos;
+using System.ComponentModel.DataAnnotations;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
 
@@ -9,12 +11,13 @@ using Microsoft.EntityFrameworkCore;
 public class ImagesController : ControllerBase
 {
     private readonly ShopContext _db;
-    private readonly IWebHostEnvironment _env;
+    private readonly string _imagesDir;
 
-    public ImagesController(ShopContext db, IWebHostEnvironment env)
+    public ImagesController(ShopContext db, IWebHostEnvironment env, IConfiguration config)
     {
         _db = db;
-        _env = env;
+        _imagesDir = config["Images:Directory"]
+            ?? Path.Combine(env.ContentRootPath, "..", "web", "public", "images", "products");
     }
 
     [HttpPost("products/{productId}")]
@@ -37,10 +40,10 @@ public class ImagesController : ControllerBase
             _ => ".jpg"
         };
 
-        var fileName = $"{product.Slug}{ext}";
-        var imagesDir = Path.Combine(_env.ContentRootPath, "..", "web", "public", "images", "products");
-        Directory.CreateDirectory(imagesDir);
-        var filePath = Path.Combine(imagesDir, fileName);
+        // GetFileName: a slug stored before slugs were cleaned must not leave the image folder.
+        var fileName = Path.GetFileName($"{product.Slug}{ext}");
+        Directory.CreateDirectory(_imagesDir);
+        var filePath = Path.Combine(_imagesDir, fileName);
 
         await using var stream = new FileStream(filePath, FileMode.Create);
         await file.CopyToAsync(stream);
@@ -71,12 +74,12 @@ public class ImagesController : ControllerBase
 
         if (product.ImageUrl.StartsWith("/images/products/"))
         {
-            var filePath = Path.Combine(_env.ContentRootPath, "..", "web", "public", product.ImageUrl.TrimStart('/'));
+            var filePath = Path.Combine(_imagesDir, Path.GetFileName(product.ImageUrl));
             if (System.IO.File.Exists(filePath))
                 System.IO.File.Delete(filePath);
         }
 
-        product.ImageUrl = $"/images/{product.Slug}.jpg";
+        product.ImageUrl = $"/images/products/{product.Slug}.jpg";
         await _db.SaveChangesAsync();
 
         return NoContent();
@@ -89,9 +92,8 @@ public class ImagesController : ControllerBase
             .Select(p => new { p.Id, p.Name, p.Slug, p.ImageUrl, p.CategoryId })
             .ToListAsync();
 
-        var imagesDir = Path.Combine(_env.ContentRootPath, "..", "web", "public", "images", "products");
-        var existingFiles = Directory.Exists(imagesDir)
-            ? Directory.GetFiles(imagesDir).Select(Path.GetFileName).ToList()
+        var existingFiles = Directory.Exists(_imagesDir)
+            ? Directory.GetFiles(_imagesDir).Select(Path.GetFileName).ToList()
             : new List<string?>();
 
         var result = products.Select(p => new
@@ -108,4 +110,4 @@ public class ImagesController : ControllerBase
     }
 }
 
-public record SetImageUrlRequest(string ImageUrl);
+public record SetImageUrlRequest([Required, ImageUrl] string ImageUrl);

@@ -2,6 +2,7 @@ namespace api.Controllers;
 
 using api.Data;
 using api.Dtos;
+using api.Services;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
 
@@ -103,9 +104,8 @@ public class ProductsController : ControllerBase
         var category = await _db.Categories.FindAsync(request.CategoryId);
         if (category is null) return BadRequest(new { error = "Category not found" });
 
-        var slug = request.Slug ?? request.Name.ToLowerInvariant()
-            .Replace(" ", "-").Replace("&", "and")
-            .Replace("'", "").Replace("/", "-");
+        var slug = Slug.From(request.Slug ?? request.Name);
+        if (slug.Length == 0) return BadRequest(new { error = "Slug needs at least one letter or digit" });
 
         if (await _db.Products.AnyAsync(p => p.Slug == slug))
             return BadRequest(new { error = $"Slug '{slug}' already exists" });
