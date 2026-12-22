@@ -97,3 +97,7 @@ public record UpdateProductRequest(
     int? StockCount,
     int? CategoryId
 );
+
+
+public record CreateCategoryRequest(string Name, string? Slug, string? Description, string? Icon);
+public record UpdateCategoryRequest(string? Name, string? Description, string? Icon);
