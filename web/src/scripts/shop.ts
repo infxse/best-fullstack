@@ -43,16 +43,18 @@ async function share() {
   }
 }
 
-function stepQuantity(step: number) {
-  const input = document.getElementById('qty-input') as HTMLInputElement | null;
-  if (!input) return;
-  input.value = String(Math.min(Math.max(Number(input.value) + step, 1), Number(input.max) || 99));
+// Typed values can be empty, fractional or out of range, so the field is corrected before it is used.
+function readQuantity(id: string, step = 0): number {
+  const input = document.getElementById(id) as HTMLInputElement | null;
+  if (!input) return 1;
+  const quantity = Math.min(Math.max(Math.trunc(Number(input.value)) + step, 1), Number(input.max) || 99);
+  input.value = String(quantity);
+  return quantity;
 }
 
 const actions: Record<string, (el: HTMLElement) => void> = {
   'add-to-cart': (el) => {
-    const input = el.dataset.quantityFrom ? (document.getElementById(el.dataset.quantityFrom) as HTMLInputElement) : null;
-    addToCart(Number(el.dataset.id), input ? Number(input.value) : 1);
+    addToCart(Number(el.dataset.id), el.dataset.quantityFrom ? readQuantity(el.dataset.quantityFrom) : 1);
     closeQuickView();
   },
   'cart-set': (el) => setQuantity(Number(el.dataset.id), Number(el.dataset.quantity)),
@@ -65,7 +67,7 @@ const actions: Record<string, (el: HTMLElement) => void> = {
   'search-close': closeSearch,
   'menu-open': () => setMobileMenu(true),
   'menu-close': () => setMobileMenu(false),
-  'qty-step': (el) => stepQuantity(Number(el.dataset.step)),
+  'qty-step': (el) => { readQuantity('qty-input', Number(el.dataset.step)); },
   share,
   'back-to-top': () => window.scrollTo({ top: 0, behavior: 'smooth' }),
 };
