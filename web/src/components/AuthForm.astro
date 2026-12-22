@@ -10,7 +10,7 @@ const register = action === 'register';
 <section class="section">
   <div class="container auth">
     <h1 class="section-title">{title}</h1>
-    <form id="auth-form" data-action-name={action}>
+    <form id="auth-form" method="post" data-action-name={action}>
       <label for="email">Email</label>
       <input type="email" id="email" name="email" required autocomplete="email" />
       <label for="password">Password</label>
