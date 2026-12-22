@@ -16,6 +16,27 @@ test:
     dotnet test tests/api.Tests
     cd web && npm test
 
+# Run every quality check and test, same as CI
+check: check-api check-web
+
+check-api:
+    dotnet format api --verify-no-changes
+    dotnet format tests/api.Tests --verify-no-changes
+    dotnet build tests/api.Tests -warnaserror
+    dotnet test tests/api.Tests --no-build
+
+check-web:
+    cd web && npm run format:check
+    cd web && npm run check
+    cd web && npm test
+    cd web && npm run build
+
+# Fix formatting
+format:
+    dotnet format api
+    dotnet format tests/api.Tests
+    cd web && npm run format
+
 # Build API
 build-api:
     cd api && dotnet build
