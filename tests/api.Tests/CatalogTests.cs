@@ -46,4 +46,22 @@ public class CatalogTests : IDisposable
         Assert.Equal(3, categories!.Count);
         Assert.Equal(6, categories.Sum(c => c.ProductCount));
     }
+
+    [Theory]
+    [InlineData("?search=sample%20product%20ONE", 1)]
+    [InlineData("?search=%25", 0)]
+    [InlineData("?tag=new", 2)]
+    [InlineData("?tag=ne", 0)]
+    public async Task Search_ignores_case_and_tags_match_exactly(string query, int expected) =>
+        Assert.Equal(expected, (await List(query)).TotalCount);
+
+    [Theory]
+    [InlineData("?pageSize=0", 1, 1)]
+    [InlineData("?page=-3", 1, 12)]
+    [InlineData("?pageSize=100000", 1, 100)]
+    public async Task Clamps_paging(string query, int page, int pageSize)
+    {
+        var result = await List(query);
+        Assert.Equal((page, pageSize), (result.Page, result.PageSize));
+    }
 }
