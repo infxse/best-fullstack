@@ -1,0 +1,32 @@
+# AI tickets
+
+Add the label `ai-ticket` to an issue and an agent opens a pull request for it. You review and merge.
+This is stage 1 of #24. Issues without the label, and `learning` issues, are never touched.
+
+## Setup (once)
+
+1. Create a GitHub App for the author (Settings, Developer settings, GitHub Apps). Webhook off.
+   Repository permissions: **Contents**, **Pull requests**: read and write. **Issues**: read. Nothing else,
+   and no **Workflows** permission. Install it on this repository only.
+2. In the repository under Settings, Secrets and variables, Actions:
+   - Variable `AI_AUTHOR_CLIENT_ID`: the app's client ID
+   - Secret `AI_AUTHOR_PRIVATE_KEY`: a private key of the app
+   - Secret `CLAUDE_CODE_OAUTH_TOKEN` (from `claude setup-token`) **or** `ANTHROPIC_API_KEY`
+   - Variable `AI_ENABLED`: `true`
+3. Set a spending limit at Anthropic (API key only).
+
+## Use
+
+- Only the repository owner can start a run, and only on issues the owner wrote.
+- The agent gets the title and text as they were when you added the label. Comments are ignored.
+- Editing the issue or removing the label before the run ends means no PR is opened.
+- Label one ticket at a time: GitHub keeps only one run waiting.
+
+## Stop
+
+Set `AI_ENABLED` to `false`, and cancel a running job under Actions.
+
+## Limits to know
+
+- The agent runs code (builds and tests) while it holds the Claude token. Read an issue before you label it.
+- Stage 1 does not mark protected areas (login, dependencies, migrations). Check them in your review.

@@ -1,0 +1,138 @@
+name: AI author
+
+# Stage 1 of #24: an agent implements an `ai-ticket` issue and opens a PR, a human reviews and merges.
+on:
+  issues:
+    types: [labeled]
+
+permissions: {}
+
+jobs:
+  # Runs the agent. Its token is read-only, so nothing it is told to do can change the repository.
+  implement:
+    if: >-
+      vars.AI_ENABLED == 'true' &&
+      github.event.label.name == 'ai-ticket' &&
+      github.event.sender.login == github.repository_owner &&
+      github.event.issue.user.login == github.repository_owner &&
+      !contains(github.event.issue.labels.*.name, 'learning')
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    concurrency:
+      group: ai-author
+    permissions:
+      contents: read
+      issues: read
+      pull-requests: read
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+        with:
+          persist-credentials: false
+      - uses: actions/setup-dotnet@0f4a354dd5547a28c70b7853dbd95d5b67886e73 # v6
+        with:
+          dotnet-version: 11.0.x
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7
+        with:
+          node-version-file: web/package.json
+      - run: sudo apt-get update && sudo apt-get install -y just
+      - run: npm ci
+        working-directory: web
+
+      # The text as it was when the label was added. Comments are never passed on.
+      - name: Write the ticket
+        run: |
+          node -e '
+            const { issue } = require(process.env.GITHUB_EVENT_PATH);
+            require("fs").writeFileSync("ticket.md", `# ${issue.title}\n\n${issue.body ?? ""}\n`);
+          '
+          echo ticket.md >> .git/info/exclude
+          echo "BASE_SHA=$(git rev-parse HEAD)" >> "$GITHUB_ENV"
+
+      - uses: anthropics/claude-code-action@bbf0250c9672175517039bce8e01e0ec1dfc7b23 # v1
+        id: agent
+        with:
+          github_token: ${{ secrets.GITHUB_TOKEN }}
+          # Set one of the two.
+          claude_code_oauth_token: ${{ secrets.CLAUDE_CODE_OAUTH_TOKEN }}
+          anthropic_api_key: ${{ secrets.ANTHROPIC_API_KEY }}
+          prompt: |
+            Implement the ticket in ticket.md. Change only what it asks for and follow the style of the code.
+            Add tests; a bug fix needs a test that fails without the fix. Never delete, skip or weaken tests.
+            Finish with `just check-api` and `just check-web` passing. Do not change anything under .github/.
+            Do not commit or push; just leave your changes in the working tree.
+          claude_args: >-
+            --max-turns 40
+            --permission-mode acceptEdits
+            --allowedTools "Read,Edit,Write,Glob,Grep,Bash(dotnet:*),Bash(npm:*),Bash(just:*),Bash(git status:*),Bash(git diff:*)"
+
+      - name: Record the cost
+        if: always() && steps.agent.outputs.execution_file
+        env:
+          LOG: ${{ steps.agent.outputs.execution_file }}
+        run: |
+          node -e '
+            const log = JSON.parse(require("fs").readFileSync(process.env.LOG, "utf8"));
+            console.log("Cost (USD):", log.findLast((m) => m.type === "result")?.total_cost_usd ?? "unknown");
+          ' >> "$GITHUB_STEP_SUMMARY"
+
+      - name: Collect the changes
+        run: |
+          git add -A
+          git diff --cached --binary "$BASE_SHA" > "$RUNNER_TEMP/change.patch"
+          test -s "$RUNNER_TEMP/change.patch" || { echo "::error::The agent changed nothing."; exit 1; }
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7
+        with:
+          name: change
+          path: ${{ runner.temp }}/change.patch
+          retention-days: 7
+
+  # No agent and no repository code runs here; only this job can write.
+  publish:
+    needs: implement
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    permissions: {}
+    steps:
+      # The author app has no "workflows" permission, so GitHub rejects changes to .github/workflows.
+      - uses: actions/create-github-app-token@acaece7d8da19e4b5d04e168913c70a76932682e # v3
+        id: app
+        with:
+          client-id: ${{ vars.AI_AUTHOR_CLIENT_ID }}
+          private-key: ${{ secrets.AI_AUTHOR_PRIVATE_KEY }}
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+        with:
+          ref: ${{ github.sha }}
+          token: ${{ steps.app.outputs.token }}
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8
+        with:
+          name: change
+          path: ${{ runner.temp }}
+      - name: Open the pull request
+        env:
+          GH_TOKEN: ${{ steps.app.outputs.token }}
+          SLUG: ${{ steps.app.outputs.app-slug }}
+          ISSUE: ${{ github.event.issue.number }}
+        run: |
+          gh api "repos/$GITHUB_REPOSITORY/issues/$ISSUE" > now.json
+          # Prints "fix: title" or "feat: title", or stops the run.
+          subject=$(node -e '
+            const read = (file) => JSON.parse(require("fs").readFileSync(file, "utf8"));
+            const now = read("now.json");
+            const then = read(process.env.GITHUB_EVENT_PATH).issue;
+            const has = (name) => now.labels.some((label) => label.name === name);
+            const stop = (why) => { console.error("::error::" + why); process.exit(1); };
+            if (!has("ai-ticket")) stop("The ai-ticket label was removed.");
+            if (now.title !== then.title || now.body !== then.body) stop("The issue was edited after labelling. Add the label again.");
+            console.log((has("bug") ? "fix: " : "feat: ") + now.title);
+          ')
+          rm now.json
+
+          git config user.name "$SLUG[bot]"
+          git config user.email "$(gh api "users/$SLUG%5Bbot%5D" -q .id)+$SLUG[bot]@users.noreply.github.com"
+          git switch -c "ai/issue-$ISSUE"
+          git apply --index "$RUNNER_TEMP/change.patch"
+          git commit -m "$subject"
+          git push origin "ai/issue-$ISSUE"
+          gh pr create --base "${{ github.event.repository.default_branch }}" --head "ai/issue-$ISSUE" \
+            --title "$subject" --body "- Closes #$ISSUE
+          - Written by the author agent, needs a human review (#24)"
