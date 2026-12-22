@@ -30,31 +30,39 @@ try {
         <div>
           <h1 class="admin-title">Product Images</h1>
           <p class="admin-subtitle">
-            {products.filter(p => p.hasImage).length} of {products.length} products have images
+            {products.filter((p) => p.hasImage).length} of {products.length} products have images
           </p>
         </div>
         <div class="admin-progress">
           <div class="progress-bar">
             <div
               class="progress-fill"
-              style={`width: ${products.length ? (products.filter(p => p.hasImage).length / products.length * 100) : 0}%`}
+              style={`width: ${products.length ? (products.filter((p) => p.hasImage).length / products.length) * 100 : 0}%`}
             ></div>
           </div>
         </div>
       </div>
 
       <div class="image-grid">
-        {products.map(product => (
+        {products.map((product) => (
           <div class={`image-card ${product.hasImage ? 'has-image' : ''}`} data-product-id={product.id}>
             <div class="image-preview">
               {product.hasImage ? (
                 <img src={product.imageUrl} alt={product.name} loading="lazy" />
               ) : (
                 <div class="image-empty">
-                  <svg width="40" height="40" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" style="opacity:0.3;">
-                    <rect x="3" y="3" width="18" height="18" rx="2"/>
-                    <circle cx="8.5" cy="8.5" r="1.5"/>
-                    <path d="M21 15l-5-5L5 21"/>
+                  <svg
+                    width="40"
+                    height="40"
+                    viewBox="0 0 24 24"
+                    fill="none"
+                    stroke="currentColor"
+                    stroke-width="1.5"
+                    style="opacity:0.3;"
+                  >
+                    <rect x="3" y="3" width="18" height="18" rx="2" />
+                    <circle cx="8.5" cy="8.5" r="1.5" />
+                    <path d="M21 15l-5-5L5 21" />
                   </svg>
                   <span>No image</span>
                 </div>
@@ -67,24 +75,29 @@ try {
             <div class="image-actions">
               <label class="btn btn-secondary btn-sm upload-btn">
                 <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-                  <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/>
-                  <polyline points="17 8 12 3 7 8"/>
-                  <line x1="12" y1="3" x2="12" y2="15"/>
+                  <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4" />
+                  <polyline points="17 8 12 3 7 8" />
+                  <line x1="12" y1="3" x2="12" y2="15" />
                 </svg>
                 Upload
-                <input type="file" accept="image/jpeg,image/png,image/webp,image/avif" class="file-input" data-product-id={product.id} />
+                <input
+                  type="file"
+                  accept="image/jpeg,image/png,image/webp,image/avif"
+                  class="file-input"
+                  data-product-id={product.id}
+                />
               </label>
               <button class="btn btn-ghost btn-sm url-btn" data-product-id={product.id} title="Set URL">
                 <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-                  <path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"/>
-                  <path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"/>
+                  <path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71" />
+                  <path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71" />
                 </svg>
               </button>
               {product.hasImage && (
                 <button class="btn btn-ghost btn-sm remove-btn" data-product-id={product.id} title="Remove image">
                   <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-                    <polyline points="3 6 5 6 21 6"/>
-                    <path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"/>
+                    <polyline points="3 6 5 6 21 6" />
+                    <path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2" />
                   </svg>
                 </button>
               )}
@@ -96,8 +109,12 @@ try {
       <div class="admin-help">
         <h3>Quick Tips</h3>
         <ul>
-          <li>Click <strong>Upload</strong> to upload an image directly</li>
-          <li>Or drop files into <code>web/public/images/products/</code> matching the slug name</li>
+          <li>
+            Click <strong>Upload</strong> to upload an image directly
+          </li>
+          <li>
+            Or drop files into <code>web/public/images/products/</code> matching the slug name
+          </li>
           <li>Supported: JPEG, PNG, WebP, AVIF</li>
           <li>Recommended: 800×600 (4:3) for cards, 1200×1200 for detail pages</li>
         </ul>
@@ -107,7 +124,7 @@ try {
 
   <script>
     document.addEventListener('astro:page-load', () => {
-      document.querySelectorAll('.file-input').forEach(input => {
+      document.querySelectorAll('.file-input').forEach((input) => {
         input.addEventListener('change', async (e) => {
           const target = e.target as HTMLInputElement;
           const file = target.files?.[0];
@@ -137,7 +154,7 @@ try {
         });
       });
 
-      document.querySelectorAll('.url-btn').forEach(btn => {
+      document.querySelectorAll('.url-btn').forEach((btn) => {
         btn.addEventListener('click', async () => {
           const productId = (btn as HTMLElement).dataset.productId;
           const url = prompt('Enter image URL:');
@@ -155,7 +172,7 @@ try {
         });
       });
 
-      document.querySelectorAll('.remove-btn').forEach(btn => {
+      document.querySelectorAll('.remove-btn').forEach((btn) => {
         btn.addEventListener('click', async () => {
           const productId = (btn as HTMLElement).dataset.productId;
           if (!confirm('Remove this image?')) return;

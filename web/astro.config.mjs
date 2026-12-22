@@ -9,12 +9,12 @@ export default defineConfig({
   vite: {
     server: {
       proxy: {
-        '/api': 'http://localhost:5000'
-      }
-    }
+        '/api': 'http://localhost:5000',
+      },
+    },
   },
 
   adapter: node({
-    mode: 'standalone'
-  })
+    mode: 'standalone',
+  }),
 });

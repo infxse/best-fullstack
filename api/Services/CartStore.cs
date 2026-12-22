@@ -56,7 +56,11 @@ public class CartStore
         // Copies, so serialization never reads an item that another request is changing.
         var items = _carts.GetValueOrDefault(cartId, []).Select(i => new CartItem
         {
-            ProductId = i.ProductId, Name = i.Name, Price = i.Price, ImageUrl = i.ImageUrl, Quantity = i.Quantity
+            ProductId = i.ProductId,
+            Name = i.Name,
+            Price = i.Price,
+            ImageUrl = i.ImageUrl,
+            Quantity = i.Quantity
         }).ToList();
         return new Cart(cartId, items, items.Sum(i => i.Price * i.Quantity), items.Sum(i => i.Quantity));
     }

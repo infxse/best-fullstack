@@ -1,6 +1,7 @@
 ---
 import { shop } from '../lib/shop.config';
 ---
+
 <section class="hero">
   <div class="hero-bg">
     <div class="hero-gradient"></div>
@@ -15,16 +16,17 @@ import { shop } from '../lib/shop.config';
       {shop.badge}
     </div>
     <h1 class="hero-title animate-fade-in-up stagger-1">
-      {shop.hero.heading}<br/>
+      {shop.hero.heading}
+      <br />
       <span class="hero-title-gradient">{shop.hero.headingAccent}</span>
     </h1>
-    <p class="hero-subtitle animate-fade-in-up stagger-2">
-      {shop.hero.subtitle}
-    </p>
+    <p class="hero-subtitle animate-fade-in-up stagger-2">{shop.hero.subtitle}</p>
     <div class="hero-actions animate-fade-in-up stagger-3">
       <a href={shop.hero.cta.href} class="btn btn-primary btn-lg">
         {shop.hero.cta.label}
-        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M5 12h14M12 5l7 7-7 7"/></svg>
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+          <path d="M5 12h14M12 5l7 7-7 7" />
+        </svg>
       </a>
       <a href={shop.hero.ctaSecondary.href} class="btn btn-secondary btn-lg">
         {shop.hero.ctaSecondary.label}
@@ -68,8 +70,9 @@ import { shop } from '../lib/shop.config';
   .hero-gradient {
     position: absolute;
     inset: 0;
-    background: radial-gradient(ellipse 80% 60% at 50% 40%, rgba(124, 92, 252, 0.12) 0%, transparent 70%),
-                radial-gradient(ellipse 60% 50% at 80% 60%, rgba(0, 194, 255, 0.08) 0%, transparent 70%);
+    background:
+      radial-gradient(ellipse 80% 60% at 50% 40%, rgba(124, 92, 252, 0.12) 0%, transparent 70%),
+      radial-gradient(ellipse 60% 50% at 80% 60%, rgba(0, 194, 255, 0.08) 0%, transparent 70%);
   }
 
   .hero-grid {

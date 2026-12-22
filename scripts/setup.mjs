@@ -8,7 +8,7 @@ const __dirname = dirname(fileURLToPath(import.meta.url));
 const configPath = join(__dirname, '..', 'web', 'src', 'lib', 'shop.config.ts');
 
 const rl = createInterface({ input: process.stdin, output: process.stdout });
-const ask = (q) => new Promise(resolve => rl.question(q, resolve));
+const ask = (q) => new Promise((resolve) => rl.question(q, resolve));
 
 console.log('\n🛍️  Shop Setup Wizard\n');
 console.log('Answer a few questions to rebrand the shop.\n');
@@ -16,12 +16,14 @@ console.log('Press Enter to keep the default value shown in [brackets].\n');
 
 const name = (await ask('Shop name [VØLT]: ')).trim() || 'VØLT';
 const tagline = (await ask('Tagline [Discover Products That Inspire.]: ')).trim() || 'Discover Products That Inspire.';
-const description = (await ask('Description [Curated selection of premium products...]: ')).trim() || 'Curated selection of premium products from the world\'s finest brands.';
+const description =
+  (await ask('Description [Curated selection of premium products...]: ')).trim() ||
+  "Curated selection of premium products from the world's finest brands.";
 const badge = (await ask('Badge text [New Collection 2027]: ')).trim() || 'New Collection 2027';
 
-const currencies = { '1': 'USD', '2': 'EUR', '3': 'GBP', '4': 'CHF', '5': 'JPY' };
-const symbols = { 'USD': '$', 'EUR': '€', 'GBP': '£', 'CHF': 'CHF', 'JPY': '¥' };
-const locales = { 'USD': 'en-US', 'EUR': 'de-DE', 'GBP': 'en-GB', 'CHF': 'de-CH', 'JPY': 'ja-JP' };
+const currencies = { 1: 'USD', 2: 'EUR', 3: 'GBP', 4: 'CHF', 5: 'JPY' };
+const symbols = { USD: '$', EUR: '€', GBP: '£', CHF: 'CHF', JPY: '¥' };
+const locales = { USD: 'en-US', EUR: 'de-DE', GBP: 'en-GB', CHF: 'de-CH', JPY: 'ja-JP' };
 console.log('\nCurrency: 1) USD  2) EUR  3) GBP  4) CHF  5) JPY');
 const currChoice = (await ask('Pick [1]: ')).trim() || '1';
 const currency = currencies[currChoice] || 'USD';

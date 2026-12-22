@@ -25,8 +25,11 @@ export async function quickView(slug: string) {
     const res = await fetch(`/api/products/${encodeURIComponent(slug)}`);
     if (!res.ok) throw new Error();
     const p: Product = await res.json();
-    const tags = p.tags.split(',').filter(Boolean)
-      .map((t) => `<span class="badge badge-${escapeHtml(t)}">${escapeHtml(t)}</span>`).join('');
+    const tags = p.tags
+      .split(',')
+      .filter(Boolean)
+      .map((t) => `<span class="badge badge-${escapeHtml(t)}">${escapeHtml(t)}</span>`)
+      .join('');
 
     content.innerHTML = `
       <div class="quick-view-grid">

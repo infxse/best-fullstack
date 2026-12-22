@@ -2,6 +2,7 @@
 import { shop } from '../lib/shop.config';
 const firstChar = shop.name.charAt(0);
 ---
+
 <nav class="navbar">
   <div class="container nav-container">
     <a href="/" class="nav-logo">
@@ -10,40 +11,50 @@ const firstChar = shop.name.charAt(0);
     </a>
 
     <div class="nav-links">
-      {shop.nav.links.map(link => (
-        <a href={link.href} class="nav-link">{link.label}</a>
+      {shop.nav.links.map((link) => (
+        <a href={link.href} class="nav-link">
+          {link.label}
+        </a>
       ))}
     </div>
 
     <div class="nav-actions">
       <button id="mobile-menu-toggle" data-action="menu-open" class="mobile-menu-toggle" aria-label="Menu">
         <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-          <line x1="3" y1="6" x2="21" y2="6"/><line x1="3" y1="12" x2="21" y2="12"/><line x1="3" y1="18" x2="21" y2="18"/>
+          <line x1="3" y1="6" x2="21" y2="6" />
+          <line x1="3" y1="12" x2="21" y2="12" />
+          <line x1="3" y1="18" x2="21" y2="18" />
         </svg>
       </button>
       <button class="nav-search-toggle" data-action="search-open" aria-label="Search">
         <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-          <circle cx="11" cy="11" r="8"/><path d="M21 21l-4.3-4.3"/>
+          <circle cx="11" cy="11" r="8" />
+          <path d="M21 21l-4.3-4.3" />
         </svg>
       </button>
       <a href="/account" class="nav-wishlist" aria-label="Account">
         <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-          <path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/>
+          <path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2" />
+          <circle cx="12" cy="7" r="4" />
         </svg>
       </a>
       <a href="/wishlist" class="nav-wishlist" aria-label="Wishlist">
         <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-          <path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z"/>
+          <path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z" />
         </svg>
-        <span id="wishlist-badge" class="cart-badge" style="display:none;">0</span>
+        <span id="wishlist-badge" class="cart-badge" style="display:none;">
+          0
+        </span>
       </a>
       <button id="cart-toggle" data-action="cart-open" class="nav-cart" aria-label="Open cart">
         <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-          <path d="M6 2L3 6v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V6l-3-4z"/>
-          <line x1="3" y1="6" x2="21" y2="6"/>
-          <path d="M16 10a4 4 0 0 1-8 0"/>
+          <path d="M6 2L3 6v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V6l-3-4z" />
+          <line x1="3" y1="6" x2="21" y2="6" />
+          <path d="M16 10a4 4 0 0 1-8 0" />
         </svg>
-        <span id="cart-badge" class="cart-badge" style="display:none;">0</span>
+        <span id="cart-badge" class="cart-badge" style="display:none;">
+          0
+        </span>
       </button>
     </div>
   </div>
@@ -52,13 +63,31 @@ const firstChar = shop.name.charAt(0);
   <div id="search-overlay" class="search-overlay" style="display:none;">
     <div class="container">
       <form action="/products" method="get" class="search-form">
-        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" style="opacity:0.4;">
-          <circle cx="11" cy="11" r="8"/><path d="M21 21l-4.3-4.3"/>
+        <svg
+          width="20"
+          height="20"
+          viewBox="0 0 24 24"
+          fill="none"
+          stroke="currentColor"
+          stroke-width="2"
+          style="opacity:0.4;"
+        >
+          <circle cx="11" cy="11" r="8" />
+          <path d="M21 21l-4.3-4.3" />
         </svg>
-        <input type="text" name="search" placeholder="Search products..." class="search-input" id="search-input" autocomplete="off" />
+        <input
+          type="text"
+          name="search"
+          placeholder="Search products..."
+          class="search-input"
+          id="search-input"
+          autocomplete="off"
+        />
         <kbd class="search-kbd">⌘K</kbd>
         <button type="button" id="search-close" data-action="search-close" aria-label="Close search" class="btn-ghost">
-          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M18 6L6 18M6 6l12 12"/></svg>
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <path d="M18 6L6 18M6 6l12 12" />
+          </svg>
         </button>
       </form>
       <div id="search-results" class="search-results" style="display:none;"></div>
@@ -74,15 +103,23 @@ const firstChar = shop.name.charAt(0);
         <span class="logo-text">{shop.name}</span>
       </a>
       <button id="mobile-menu-close" data-action="menu-close" class="btn-ghost" aria-label="Close menu">
-        <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M18 6L6 18M6 6l12 12"/></svg>
+        <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+          <path d="M18 6L6 18M6 6l12 12" />
+        </svg>
       </button>
     </div>
     <nav class="mobile-menu-links">
-      {shop.nav.links.map(link => (
-        <a href={link.href} class="mobile-menu-link">{link.label}</a>
+      {shop.nav.links.map((link) => (
+        <a href={link.href} class="mobile-menu-link">
+          {link.label}
+        </a>
       ))}
-      <a href="/wishlist" class="mobile-menu-link">Wishlist</a>
-      <a href="/account" class="mobile-menu-link">Account</a>
+      <a href="/wishlist" class="mobile-menu-link">
+        Wishlist
+      </a>
+      <a href="/account" class="mobile-menu-link">
+        Account
+      </a>
     </nav>
   </div>
 </nav>
