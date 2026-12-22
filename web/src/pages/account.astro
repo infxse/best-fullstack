@@ -1,0 +1,33 @@
+---
+export const prerender = false;
+import Layout from '../layouts/Layout.astro';
+import { fetchApi, type User } from '../lib/api';
+import { shop } from '../lib/shop.config';
+
+let user: User;
+try {
+  user = await fetchApi<User>('/auth/me', Astro.request.headers.get('cookie'));
+} catch {
+  return Astro.redirect('/login');
+}
+---
+
+<Layout title={`Your account — ${shop.name}`}>
+  <section class="section">
+    <div class="container">
+      <h1 class="section-title">Your account</h1>
+      <p class="section-subtitle">{user.email}</p>
+      {user.isAdmin && <p><a href="/admin/images" class="btn btn-secondary">Manage product images</a></p>}
+      <p><button id="logout" class="btn btn-primary">Log out</button></p>
+    </div>
+  </section>
+</Layout>
+
+<script>
+  document.addEventListener('astro:page-load', () => {
+    document.getElementById('logout')?.addEventListener('click', async () => {
+      const res = await fetch('/api/auth/logout', { method: 'POST' });
+      if (res.ok) location.assign('/');
+    });
+  });
+</script>

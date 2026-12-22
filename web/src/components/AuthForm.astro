@@ -1,0 +1,56 @@
+---
+interface Props {
+  action: 'login' | 'register';
+  title: string;
+}
+const { action, title } = Astro.props;
+const register = action === 'register';
+---
+
+<section class="section">
+  <div class="container auth">
+    <h1 class="section-title">{title}</h1>
+    <form id="auth-form" data-action-name={action}>
+      <label for="email">Email</label>
+      <input type="email" id="email" name="email" required autocomplete="email" />
+      <label for="password">Password</label>
+      <input type="password" id="password" name="password" required maxlength="128"
+        minlength={register ? 12 : undefined} autocomplete={register ? 'new-password' : 'current-password'} />
+      {register && <small>At least 12 characters. A few random words work well.</small>}
+      <p id="auth-error" role="alert"></p>
+      <button type="submit" class="btn btn-primary btn-lg">{title}</button>
+    </form>
+    <p>
+      {register
+        ? <>Already registered? <a href="/login">Log in</a></>
+        : <>New here? <a href="/register">Create an account</a></>}
+    </p>
+  </div>
+</section>
+
+<script>
+  document.addEventListener('astro:page-load', () => {
+    const form = document.getElementById('auth-form') as HTMLFormElement | null;
+    form?.addEventListener('submit', async (event) => {
+      event.preventDefault();
+      const error = document.getElementById('auth-error')!;
+      error.textContent = '';
+      const res = await fetch(`/api/auth/${form.dataset.actionName}`, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(Object.fromEntries(new FormData(form))),
+      }).catch(() => null);
+      if (res?.ok) return location.assign('/account');
+      const body = await res?.json().catch(() => null);
+      error.textContent = body?.error ?? 'Something went wrong. Please check your input and try again.';
+    });
+  });
+</script>
+
+<style>
+  .auth { max-width: 420px; text-align: center; }
+  form { display: flex; flex-direction: column; gap: 0.5rem; margin: 1.5rem 0; text-align: left; }
+  input { padding: 0.75rem 1rem; background: var(--bg-card); border: 1px solid var(--border); border-radius: var(--radius-sm); color: var(--text-primary); }
+  small { color: var(--text-muted); }
+  #auth-error { color: var(--danger); min-height: 1.2em; }
+</style>

@@ -1,0 +1,9 @@
+---
+import Layout from '../layouts/Layout.astro';
+import AuthForm from '../components/AuthForm.astro';
+import { shop } from '../lib/shop.config';
+---
+
+<Layout title={`Create account — ${shop.name}`}>
+  <AuthForm action="register" title="Create account" />
+</Layout>
