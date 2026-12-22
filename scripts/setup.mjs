@@ -33,18 +33,23 @@ rl.close();
 
 let config = readFileSync(configPath, 'utf-8');
 
+// Match the whole line, so the quote style of the config does not matter
 const replacements = [
-  [/name: ".*?"/, `name: "${name}"`],
-  [/tagline: ".*?"/, `tagline: "${tagline}"`],
-  [/description: ".*?"/, `description: "${description}"`],
-  [/badge: ".*?"/, `badge: "${badge}"`],
-  [/code: ".*?", symbol: ".*?", locale: ".*?"/, `code: "${currency}", symbol: "${symbols[currency]}", locale: "${locales[currency]}"`],
-  [/heading: ".*?"/, `heading: "${heroHeading}"`],
-  [/headingAccent: ".*?"/, `headingAccent: "${heroAccent}"`],
+  [/name:\s.*,$/m, `name: ${JSON.stringify(name)},`],
+  [/tagline:\s.*,$/m, `tagline: ${JSON.stringify(tagline)},`],
+  [/description:\s.*,$/m, `description: ${JSON.stringify(description)},`],
+  [/badge:\s.*,$/m, `badge: ${JSON.stringify(badge)},`],
+  [
+    /currency:\s.*,$/m,
+    `currency: { code: "${currency}", symbol: "${symbols[currency]}", locale: "${locales[currency]}" },`,
+  ],
+  [/heading:\s.*,$/m, `heading: ${JSON.stringify(heroHeading)},`],
+  [/headingAccent:\s.*,$/m, `headingAccent: ${JSON.stringify(heroAccent)},`],
 ];
 
 for (const [pattern, replacement] of replacements) {
-  config = config.replace(pattern, replacement);
+  if (!pattern.test(config)) throw new Error(`No line in shop.config.ts matches ${pattern}`);
+  config = config.replace(pattern, () => replacement);
 }
 
 writeFileSync(configPath, config, 'utf-8');
@@ -56,4 +61,5 @@ console.log(`\n📸 Next steps:`);
 console.log(`   1. Add product images to web/public/images/products/`);
 console.log(`   2. Edit api/Data/SeedData.cs with your products`);
 console.log(`   3. Delete api/shop.db and restart the API`);
-console.log(`   4. Or use the API endpoints to manage products at runtime\n`);
+console.log(`   4. Or use the API endpoints to manage products at runtime`);
+console.log(`   5. Run "just format" to format the changed config\n`);
