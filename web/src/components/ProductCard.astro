@@ -16,7 +16,19 @@ interface Props {
   index?: number;
 }
 
-const { id, name, slug, price, compareAtPrice, imageUrl, rating, reviewCount, categoryName, tags, index = 0 } = Astro.props;
+const {
+  id,
+  name,
+  slug,
+  price,
+  compareAtPrice,
+  imageUrl,
+  rating,
+  reviewCount,
+  categoryName,
+  tags,
+  index = 0,
+} = Astro.props;
 
 const tagList = tags ? tags.split(',').filter(Boolean) : [];
 const discount = compareAtPrice ? Math.round((1 - price / compareAtPrice) * 100) : 0;
@@ -43,30 +55,21 @@ const fullStars = Math.floor(rating);
         aria-label="Add to wishlist"
       >
         <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-          <path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z"/>
+          <path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z" />
         </svg>
       </button>
       <div class="product-card-actions">
-        <button
-          class="product-card-quick-view"
-          data-action="quick-view"
-          data-slug={slug}
-          aria-label="Quick view"
-        >
+        <button class="product-card-quick-view" data-action="quick-view" data-slug={slug} aria-label="Quick view">
           <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-            <path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/>
+            <path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z" />
+            <circle cx="12" cy="12" r="3" />
           </svg>
         </button>
-        <button
-          class="product-card-add"
-          data-action="add-to-cart"
-          data-id={id}
-          aria-label="Add to cart"
-        >
+        <button class="product-card-add" data-action="add-to-cart" data-id={id} aria-label="Add to cart">
           <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-            <path d="M6 2L3 6v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V6l-3-4z"/>
-            <line x1="3" y1="6" x2="21" y2="6"/>
-            <path d="M16 10a4 4 0 0 1-8 0"/>
+            <path d="M6 2L3 6v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V6l-3-4z" />
+            <line x1="3" y1="6" x2="21" y2="6" />
+            <path d="M16 10a4 4 0 0 1-8 0" />
           </svg>
         </button>
       </div>
@@ -77,8 +80,14 @@ const fullStars = Math.floor(rating);
       <div class="product-card-rating">
         <div class="stars">
           {Array.from({ length: 5 }).map((_, i) => (
-            <svg class="star" viewBox="0 0 24 24" fill={i < fullStars ? 'currentColor' : 'none'} stroke="currentColor" stroke-width="2">
-              <polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/>
+            <svg
+              class="star"
+              viewBox="0 0 24 24"
+              fill={i < fullStars ? 'currentColor' : 'none'}
+              stroke="currentColor"
+              stroke-width="2"
+            >
+              <polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2" />
             </svg>
           ))}
         </div>

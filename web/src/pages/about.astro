@@ -7,7 +7,9 @@ import { shop } from '../lib/shop.config';
   <section class="about-page">
     <div class="container">
       <div class="about-hero animate-fade-in-up">
-        <h1 class="about-title">About <span class="accent">{shop.name}</span></h1>
+        <h1 class="about-title">
+          About <span class="accent">{shop.name}</span>
+        </h1>
         <p class="about-subtitle">{shop.tagline}</p>
       </div>
 
@@ -15,50 +17,57 @@ import { shop } from '../lib/shop.config';
         <div class="about-card">
           <div class="about-icon">
             <svg width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="var(--accent)" stroke-width="2">
-              <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/>
+              <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z" />
             </svg>
           </div>
           <h3>Quality First</h3>
-          <p>Every product is vetted for quality, durability, and design. We partner only with brands that share our commitment to excellence.</p>
+          <p>
+            Every product is vetted for quality, durability, and design. We partner only with brands that share our
+            commitment to excellence.
+          </p>
         </div>
 
         <div class="about-card">
           <div class="about-icon">
             <svg width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="var(--accent)" stroke-width="2">
-              <path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/>
-              <circle cx="9" cy="7" r="4"/>
-              <path d="M23 21v-2a4 4 0 0 0-3-3.87"/>
-              <path d="M16 3.13a4 4 0 0 1 0 7.75"/>
+              <path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2" />
+              <circle cx="9" cy="7" r="4" />
+              <path d="M23 21v-2a4 4 0 0 0-3-3.87" />
+              <path d="M16 3.13a4 4 0 0 1 0 7.75" />
             </svg>
           </div>
           <h3>Community Driven</h3>
-          <p>Built by and for people who care about what they buy. Real reviews, honest recommendations, and transparent pricing.</p>
+          <p>
+            Built by and for people who care about what they buy. Real reviews, honest recommendations, and transparent
+            pricing.
+          </p>
         </div>
 
         <div class="about-card">
           <div class="about-icon">
             <svg width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="var(--accent)" stroke-width="2">
-              <circle cx="12" cy="12" r="10"/>
-              <path d="M2 12h20"/>
-              <path d="M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z"/>
+              <circle cx="12" cy="12" r="10" />
+              <path d="M2 12h20" />
+              <path d="M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z" />
             </svg>
           </div>
           <h3>Global Reach</h3>
-          <p>We ship worldwide with tracked delivery. Free shipping on orders over $99. 30-day returns, no questions asked.</p>
+          <p>
+            We ship worldwide with tracked delivery. Free shipping on orders over $99. 30-day returns, no questions
+            asked.
+          </p>
         </div>
       </div>
 
       <div class="about-story animate-fade-in-up stagger-2">
         <h2>Our Story</h2>
         <p>
-          VØLT started as a simple idea: build the shop skeleton we always wished existed.
-          A clean, modern foundation that lets you focus on your products instead of wiring up
-          carts, filters, and search from scratch.
+          VØLT started as a simple idea: build the shop skeleton we always wished existed. A clean, modern foundation
+          that lets you focus on your products instead of wiring up carts, filters, and search from scratch.
         </p>
         <p>
-          Every component is designed to be replaced, extended, or restyled.
-          Drop in your brand, your products, your images — and you have a production-ready
-          storefront in minutes, not months.
+          Every component is designed to be replaced, extended, or restyled. Drop in your brand, your products, your
+          images — and you have a production-ready storefront in minutes, not months.
         </p>
       </div>
 
@@ -208,7 +217,11 @@ import { shop } from '../lib/shop.config';
   }
 
   @media (max-width: 768px) {
-    .about-title { font-size: 2rem; }
-    .about-stats { grid-template-columns: repeat(2, 1fr); }
+    .about-title {
+      font-size: 2rem;
+    }
+    .about-stats {
+      grid-template-columns: repeat(2, 1fr);
+    }
   }
 </style>

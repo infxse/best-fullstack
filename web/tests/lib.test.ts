@@ -11,7 +11,8 @@ test('escapeHtml neutralizes markup', () => {
 
 test('product and cart markup escape API data', () => {
   const product = { id: 1, name: evil, slug: evil, imageUrl: evil, categoryName: evil, price: 5, compareAtPrice: null };
-  const html = productCardHtml(product as never, { actions: true }) +
+  const html =
+    productCardHtml(product as never, { actions: true }) +
     cartItemHtml({ productId: 1, name: evil, imageUrl: evil, price: 5, quantity: 2 });
   assert.ok(!html.includes('<img src=x'));
 });

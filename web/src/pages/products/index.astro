@@ -17,10 +17,7 @@ let result: PaginatedResult<Product> = { items: [], totalCount: 0, page: 1, page
 let categories: Category[] = [];
 
 try {
-  [result, categories] = await Promise.all([
-    getProducts(params),
-    getCategories(),
-  ]);
+  [result, categories] = await Promise.all([getProducts(params), getCategories()]);
 } catch (e) {
   // API not available during build
 }
@@ -33,7 +30,7 @@ const currentPage = result.page;
 const totalPages = result.totalPages;
 
 const pageTitle = currentCategory
-  ? `${categories.find(c => c.slug === currentCategory)?.name || 'Products'} — ${shop.name}`
+  ? `${categories.find((c) => c.slug === currentCategory)?.name || 'Products'} — ${shop.name}`
   : currentSearch
     ? `Search: "${currentSearch}" — ${shop.name}`
     : currentTag
@@ -48,12 +45,17 @@ const pageTitle = currentCategory
       <div class="page-header animate-fade-in-up">
         <div>
           <h1 class="page-title">
-            {currentSearch ? `Results for "${currentSearch}"` :
-             currentCategory ? categories.find(c => c.slug === currentCategory)?.name || 'Products' :
-             currentTag ? `${currentTag.charAt(0).toUpperCase() + currentTag.slice(1)}` :
-             'All Products'}
+            {currentSearch
+              ? `Results for "${currentSearch}"`
+              : currentCategory
+                ? categories.find((c) => c.slug === currentCategory)?.name || 'Products'
+                : currentTag
+                  ? `${currentTag.charAt(0).toUpperCase() + currentTag.slice(1)}`
+                  : 'All Products'}
           </h1>
-          <p class="page-count">{result.totalCount} product{result.totalCount !== 1 ? 's' : ''}</p>
+          <p class="page-count">
+            {result.totalCount} product{result.totalCount !== 1 ? 's' : ''}
+          </p>
         </div>
       </div>
 
@@ -63,10 +65,13 @@ const pageTitle = currentCategory
           <div class="filter-group">
             <h3 class="filter-title">Categories</h3>
             <div class="filter-options">
-              <a href={productsUrl(url.searchParams, { category: '' })} class={`filter-option ${!currentCategory ? 'active' : ''}`}>
+              <a
+                href={productsUrl(url.searchParams, { category: '' })}
+                class={`filter-option ${!currentCategory ? 'active' : ''}`}
+              >
                 All Categories
               </a>
-              {categories.map(cat => (
+              {categories.map((cat) => (
                 <a
                   href={productsUrl(url.searchParams, { category: cat.slug })}
                   class={`filter-option ${currentCategory === cat.slug ? 'active' : ''}`}
@@ -88,7 +93,7 @@ const pageTitle = currentCategory
                 { value: 'rating', label: 'Top Rated' },
                 { value: 'newest', label: 'Newest' },
                 { value: 'popular', label: 'Most Popular' },
-              ].map(opt => (
+              ].map((opt) => (
                 <a
                   href={productsUrl(url.searchParams, { sort: opt.value })}
                   class={`filter-option ${currentSort === opt.value ? 'active' : ''}`}
@@ -107,14 +112,16 @@ const pageTitle = currentCategory
                 <span style="color:var(--text-muted);">—</span>
                 <input type="number" id="price-max" placeholder="Max" min="0" step="10" class="price-input" />
               </div>
-              <button id="apply-price" class="btn btn-secondary btn-sm" style="width:100%;margin-top:0.5rem;">Apply</button>
+              <button id="apply-price" class="btn btn-secondary btn-sm" style="width:100%;margin-top:0.5rem;">
+                Apply
+              </button>
             </div>
           </div>
 
           <div class="filter-group">
             <h3 class="filter-title">Tags</h3>
             <div class="filter-tags">
-              {['new', 'bestseller', 'trending', 'sale', 'premium'].map(tag => (
+              {['new', 'bestseller', 'trending', 'sale', 'premium'].map((tag) => (
                 <a
                   href={productsUrl(url.searchParams, { tag: currentTag === tag ? '' : tag })}
                   class={`badge ${currentTag === tag ? `badge-${tag} active-tag` : ''} filter-tag`}
@@ -149,12 +156,23 @@ const pageTitle = currentCategory
             </div>
           ) : (
             <div class="no-results">
-              <svg width="64" height="64" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1" style="opacity:0.2;">
-                <circle cx="11" cy="11" r="8"/><path d="M21 21l-4.3-4.3"/>
+              <svg
+                width="64"
+                height="64"
+                viewBox="0 0 24 24"
+                fill="none"
+                stroke="currentColor"
+                stroke-width="1"
+                style="opacity:0.2;"
+              >
+                <circle cx="11" cy="11" r="8" />
+                <path d="M21 21l-4.3-4.3" />
               </svg>
               <h3>No products found</h3>
               <p>Try adjusting your filters or search terms.</p>
-              <a href="/products" class="btn btn-primary">Clear Filters</a>
+              <a href="/products" class="btn btn-primary">
+                Clear Filters
+              </a>
             </div>
           )}
 
@@ -162,13 +180,21 @@ const pageTitle = currentCategory
           {totalPages > 1 && (
             <div class="pagination">
               {currentPage > 1 && (
-                <a href={productsUrl(url.searchParams, { page: String(currentPage - 1) })} class="btn btn-secondary btn-sm">
+                <a
+                  href={productsUrl(url.searchParams, { page: String(currentPage - 1) })}
+                  class="btn btn-secondary btn-sm"
+                >
                   Previous
                 </a>
               )}
-              <span class="pagination-info">Page {currentPage} of {totalPages}</span>
+              <span class="pagination-info">
+                Page {currentPage} of {totalPages}
+              </span>
               {currentPage < totalPages && (
-                <a href={productsUrl(url.searchParams, { page: String(currentPage + 1) })} class="btn btn-secondary btn-sm">
+                <a
+                  href={productsUrl(url.searchParams, { page: String(currentPage + 1) })}
+                  class="btn btn-secondary btn-sm"
+                >
                   Next
                 </a>
               )}

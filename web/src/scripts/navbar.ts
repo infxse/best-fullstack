@@ -43,9 +43,12 @@ export function liveSearch(value: string) {
     const res = await fetch(`/api/products?search=${encodeURIComponent(query)}&pageSize=5`).catch(() => null);
     if (!res?.ok) return;
     const data: PaginatedResult<Product> = await res.json();
-    results.innerHTML = data.items.length === 0
-      ? `<div class="search-no-results">No products found for "${escapeHtml(query)}"</div>`
-      : data.items.map((p) => `
+    results.innerHTML =
+      data.items.length === 0
+        ? `<div class="search-no-results">No products found for "${escapeHtml(query)}"</div>`
+        : data.items
+            .map(
+              (p) => `
           <a href="/products/${escapeHtml(p.slug)}" class="search-result-item">
             <div class="search-result-thumb"><img src="${escapeHtml(p.imageUrl)}" alt="${escapeHtml(p.name)}" loading="lazy" data-hide-on-error></div>
             <div class="search-result-info">
@@ -53,8 +56,10 @@ export function liveSearch(value: string) {
               <span class="search-result-category">${escapeHtml(p.categoryName)}</span>
             </div>
             <span class="search-result-price">${formatPrice(p.price)}</span>
-          </a>`).join('') +
-        `<a href="/products?search=${encodeURIComponent(query)}" class="search-view-all">View all results &rarr;</a>`;
+          </a>`,
+            )
+            .join('') +
+          `<a href="/products?search=${encodeURIComponent(query)}" class="search-view-all">View all results &rarr;</a>`;
     results.style.display = 'block';
   }, 250);
 }

@@ -67,18 +67,24 @@ const actions: Record<string, (el: HTMLElement) => void> = {
   'search-close': closeSearch,
   'menu-open': () => setMobileMenu(true),
   'menu-close': () => setMobileMenu(false),
-  'qty-step': (el) => { readQuantity('qty-input', Number(el.dataset.step)); },
+  'qty-step': (el) => {
+    readQuantity('qty-input', Number(el.dataset.step));
+  },
   share,
   'back-to-top': () => window.scrollTo({ top: 0, behavior: 'smooth' }),
 };
 
-document.addEventListener('click', (event) => {
-  const el = (event.target as Element).closest<HTMLElement>('[data-action]');
-  if (!el) return;
-  // Buttons inside a product card must not follow the card's link.
-  event.preventDefault();
-  actions[el.dataset.action!]?.(el);
-}, true); // capture: run before the page-transition router sees the link
+document.addEventListener(
+  'click',
+  (event) => {
+    const el = (event.target as Element).closest<HTMLElement>('[data-action]');
+    if (!el) return;
+    // Buttons inside a product card must not follow the card's link.
+    event.preventDefault();
+    actions[el.dataset.action!]?.(el);
+  },
+  true,
+); // capture: run before the page-transition router sees the link
 
 document.addEventListener('input', (event) => {
   const el = event.target as HTMLInputElement;
@@ -97,10 +103,14 @@ document.addEventListener('keydown', (event) => {
 });
 
 // "error" does not bubble, so catch it on the way down.
-document.addEventListener('error', (event) => {
-  const el = event.target as HTMLElement;
-  if (el.matches?.('[data-hide-on-error]')) el.style.display = 'none';
-}, true);
+document.addEventListener(
+  'error',
+  (event) => {
+    const el = event.target as HTMLElement;
+    if (el.matches?.('[data-hide-on-error]')) el.style.display = 'none';
+  },
+  true,
+);
 
 window.addEventListener('scroll', () => {
   const button = document.getElementById('back-to-top');

@@ -14,16 +14,31 @@ const register = action === 'register';
       <label for="email">Email</label>
       <input type="email" id="email" name="email" required autocomplete="email" />
       <label for="password">Password</label>
-      <input type="password" id="password" name="password" required maxlength="128"
-        minlength={register ? 12 : undefined} autocomplete={register ? 'new-password' : 'current-password'} />
+      <input
+        type="password"
+        id="password"
+        name="password"
+        required
+        maxlength="128"
+        minlength={register ? 12 : undefined}
+        autocomplete={register ? 'new-password' : 'current-password'}
+      />
       {register && <small>At least 12 characters. A few random words work well.</small>}
       <p id="auth-error" role="alert"></p>
-      <button type="submit" class="btn btn-primary btn-lg">{title}</button>
+      <button type="submit" class="btn btn-primary btn-lg">
+        {title}
+      </button>
     </form>
     <p>
-      {register
-        ? <>Already registered? <a href="/login">Log in</a></>
-        : <>New here? <a href="/register">Create an account</a></>}
+      {register ? (
+        <>
+          Already registered? <a href="/login">Log in</a>
+        </>
+      ) : (
+        <>
+          New here? <a href="/register">Create an account</a>
+        </>
+      )}
     </p>
   </div>
 </section>
@@ -48,9 +63,29 @@ const register = action === 'register';
 </script>
 
 <style>
-  .auth { max-width: 420px; text-align: center; }
-  form { display: flex; flex-direction: column; gap: 0.5rem; margin: 1.5rem 0; text-align: left; }
-  input { padding: 0.75rem 1rem; background: var(--bg-card); border: 1px solid var(--border); border-radius: var(--radius-sm); color: var(--text-primary); }
-  small { color: var(--text-muted); }
-  #auth-error { color: var(--danger); min-height: 1.2em; }
+  .auth {
+    max-width: 420px;
+    text-align: center;
+  }
+  form {
+    display: flex;
+    flex-direction: column;
+    gap: 0.5rem;
+    margin: 1.5rem 0;
+    text-align: left;
+  }
+  input {
+    padding: 0.75rem 1rem;
+    background: var(--bg-card);
+    border: 1px solid var(--border);
+    border-radius: var(--radius-sm);
+    color: var(--text-primary);
+  }
+  small {
+    color: var(--text-muted);
+  }
+  #auth-error {
+    color: var(--danger);
+    min-height: 1.2em;
+  }
 </style>

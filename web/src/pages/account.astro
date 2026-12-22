@@ -17,8 +17,18 @@ try {
     <div class="container">
       <h1 class="section-title">Your account</h1>
       <p class="section-subtitle">{user.email}</p>
-      {user.isAdmin && <p><a href="/admin/images" class="btn btn-secondary">Manage product images</a></p>}
-      <p><button id="logout" class="btn btn-primary">Log out</button></p>
+      {user.isAdmin && (
+        <p>
+          <a href="/admin/images" class="btn btn-secondary">
+            Manage product images
+          </a>
+        </p>
+      )}
+      <p>
+        <button id="logout" class="btn btn-primary">
+          Log out
+        </button>
+      </p>
     </div>
   </section>
 </Layout>
