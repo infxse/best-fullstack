@@ -5,7 +5,7 @@ var builder = WebApplication.CreateBuilder(args);
 
 builder.Services.AddControllers();
 builder.Services.AddDbContext<ShopContext>(options =>
-    options.UseSqlite("Data Source=shop.db"));
+    options.UseSqlite(builder.Configuration.GetConnectionString("Shop") ?? "Data Source=shop.db"));
 
 builder.Services.AddCors(options =>
 {
