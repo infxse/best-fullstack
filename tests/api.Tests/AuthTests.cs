@@ -87,6 +87,15 @@ public class AuthTests : IDisposable
     public async Task Rejects_bad_registrations(string email, string password) =>
         Assert.Equal(HttpStatusCode.BadRequest, (await Post("register", password, email)).StatusCode);
 
+    [Theory]
+    [InlineData("o'brien@shop.test")]
+    [InlineData("müller@shop.test")]
+    public async Task Accepts_emails_with_special_characters(string email)
+    {
+        (await Post("register", email: email)).EnsureSuccessStatusCode();
+        (await Post("login", email: email)).EnsureSuccessStatusCode();
+    }
+
     [Fact]
     public async Task Locks_an_account_after_five_wrong_passwords()
     {
