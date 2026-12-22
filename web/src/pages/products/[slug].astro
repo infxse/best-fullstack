@@ -104,7 +104,7 @@ const discount = product.compareAtPrice
           <div class="product-actions">
             <div class="quantity-selector">
               <button id="qty-minus" data-action="qty-step" data-step="-1" aria-label="Decrease quantity" class="qty-btn">−</button>
-              <input type="number" id="qty-input" value="1" min="1" max={product.stockCount} class="qty-input" />
+              <input type="number" id="qty-input" value="1" min="1" max={Math.min(product.stockCount ?? 99, 99)} class="qty-input" />
               <button id="qty-plus" data-action="qty-step" data-step="1" aria-label="Increase quantity" class="qty-btn">+</button>
             </div>
             <button
