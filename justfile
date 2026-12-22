@@ -17,7 +17,7 @@ test:
     cd web && npm test
 
 # Run every quality check and test
-check: check-api check-web
+check: check-api check-web check-e2e
 
 check-api:
     dotnet format api --verify-no-changes
@@ -30,6 +30,10 @@ check-web:
     cd web && npm run check
     cd web && npm test
     cd web && npm run build
+
+# Browser tests; first run: cd web && npx playwright install chromium
+check-e2e:
+    cd web && npm run test:e2e
 
 # Fix formatting
 format:
