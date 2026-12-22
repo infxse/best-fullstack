@@ -113,6 +113,8 @@ dotnet test tests/api.Tests     # API
 cd web && npm test              # frontend helpers
 ```
 
+`just check` runs all quality checks, tests and the build. See [docs/CODING-STANDARDS.md](docs/CODING-STANDARDS.md).
+
 ## API Endpoints
 
 | Method | Endpoint | Description |
