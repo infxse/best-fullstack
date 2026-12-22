@@ -85,23 +85,25 @@ import { shop } from '../lib/shop.config';
 </Layout>
 
 <script>
-  document.getElementById('contact-form')?.addEventListener('submit', (e) => {
-    e.preventDefault();
-    const btn = (e.target as HTMLFormElement).querySelector('button[type="submit"]') as HTMLButtonElement;
-    btn.textContent = 'Sending...';
-    btn.disabled = true;
-
-    setTimeout(() => {
-      btn.textContent = 'Message Sent!';
-      btn.style.background = 'var(--success)';
-      (e.target as HTMLFormElement).reset();
+  document.addEventListener('astro:page-load', () => {
+    document.getElementById('contact-form')?.addEventListener('submit', (e) => {
+      e.preventDefault();
+      const btn = (e.target as HTMLFormElement).querySelector('button[type="submit"]') as HTMLButtonElement;
+      btn.textContent = 'Sending...';
+      btn.disabled = true;
 
       setTimeout(() => {
-        btn.textContent = 'Send Message';
-        btn.style.background = '';
-        btn.disabled = false;
-      }, 3000);
-    }, 1000);
+        btn.textContent = 'Message Sent!';
+        btn.style.background = 'var(--success)';
+        (e.target as HTMLFormElement).reset();
+
+        setTimeout(() => {
+          btn.textContent = 'Send Message';
+          btn.style.background = '';
+          btn.disabled = false;
+        }, 3000);
+      }, 1000);
+    });
   });
 </script>
 

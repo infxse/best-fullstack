@@ -13,6 +13,8 @@ export const shop = {
   // Examples: USD/$, EUR/€, GBP/£, CHF/CHF, JPY/¥
   currency: { code: "USD", symbol: "$", locale: "en-US" },
 
+  shipping: { freeFrom: 99, fee: 9.99 },
+
   nav: {
     links: [
       { label: "Home", href: "/" },

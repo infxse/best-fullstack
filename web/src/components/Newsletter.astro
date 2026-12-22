@@ -28,19 +28,21 @@
 </section>
 
 <script>
-  document.getElementById('newsletter-form')?.addEventListener('submit', (e) => {
-    e.preventDefault();
-    const form = e.target as HTMLFormElement;
-    const input = form.querySelector('input') as HTMLInputElement;
-    const btn = form.querySelector('button') as HTMLButtonElement;
+  document.addEventListener('astro:page-load', () => {
+    document.getElementById('newsletter-form')?.addEventListener('submit', (e) => {
+      e.preventDefault();
+      const form = e.target as HTMLFormElement;
+      const input = form.querySelector('input') as HTMLInputElement;
+      const btn = form.querySelector('button') as HTMLButtonElement;
 
-    btn.innerHTML = `
-      <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="var(--success)" stroke-width="2"><path d="M20 6L9 17l-5-5"/></svg>
-      Subscribed!`;
-    btn.style.background = 'rgba(52, 211, 153, 0.15)';
-    btn.style.color = 'var(--success)';
-    input.disabled = true;
-    btn.disabled = true;
+      btn.innerHTML = `
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="var(--success)" stroke-width="2"><path d="M20 6L9 17l-5-5"/></svg>
+        Subscribed!`;
+      btn.style.background = 'rgba(52, 211, 153, 0.15)';
+      btn.style.color = 'var(--success)';
+      input.disabled = true;
+      btn.disabled = true;
+    });
   });
 </script>
 

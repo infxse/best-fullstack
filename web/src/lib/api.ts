@@ -1,10 +1,23 @@
 const isServer = typeof window === 'undefined';
-const API_BASE = isServer ? 'http://localhost:5000/api' : '/api';
+const API_BASE = isServer ? `${process.env.API_URL ?? 'http://localhost:5000'}/api` : '/api';
 
-export async function fetchApi<T>(path: string): Promise<T> {
-  const res = await fetch(`${API_BASE}${path}`);
-  if (!res.ok) throw new Error(`API error: ${res.status}`);
+export class ApiError extends Error {
+  status: number;
+  constructor(status: number) {
+    super(`API error: ${status}`);
+    this.status = status;
+  }
+}
+
+export async function fetchApi<T>(path: string, cookie?: string | null): Promise<T> {
+  const res = await fetch(`${API_BASE}${path}`, { headers: cookie ? { cookie } : {} });
+  if (!res.ok) throw new ApiError(res.status);
   return res.json();
+}
+
+export interface User {
+  email: string;
+  isAdmin: boolean;
 }
 
 export interface Product {
