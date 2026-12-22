@@ -1,6 +1,12 @@
-@api_HostAddress = http://localhost:5141
+@host = http://localhost:5000
 
-GET {{api_HostAddress}}/weatherforecast/
-Accept: application/json
+GET {{host}}/api/health
 
 ###
+POST {{host}}/api/auth/register
+Content-Type: application/json
+
+{ "email": "someone@example.com", "password": "correct horse battery staple" }
+
+###
+GET {{host}}/api/products?search=sample&sort=price-asc

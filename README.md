@@ -81,11 +81,47 @@ cd ../web && npm run dev
 
 Open [http://localhost:4321](http://localhost:4321)
 
+## Accounts and admin
+
+Visitors can register at `/register`. Changing products, categories or images needs an admin.
+There is no default admin: set these once before starting the API.
+
+```bash
+export Admin__Email="you@example.com"
+export Admin__Password="<at least 12 characters>"
+```
+
+In PowerShell use `$env:Admin__Email = "..."`. The account is created on start if the address is unused.
+
+- Passwords are hashed with Argon2id; no RSA or other public-key signatures are involved.
+- The session is an HttpOnly, SameSite=Strict cookie. Five wrong passwords lock an account for 15 minutes.
+- Outside development the cookie is only sent over HTTPS.
+- **Upgrading an older checkout:** delete `api/shop.db` so the account tables get created. This removes its data.
+
+With curl, log in once and reuse the cookie:
+
+```bash
+curl -c cookies.txt -H "Content-Type: application/json" \
+  -d '{"email":"you@example.com","password":"..."}' http://localhost:5000/api/auth/login
+curl -b cookies.txt -X DELETE http://localhost:5000/api/products/sample-product-one
+```
+
+## Tests
+
+```bash
+dotnet test tests/api.Tests     # API
+cd web && npm test              # frontend helpers
+```
+
 ## API Endpoints
 
 | Method | Endpoint | Description |
 |--------|----------|-------------|
 | GET | `/api/health` | Health check |
+| POST | `/api/auth/register` | Create an account |
+| POST | `/api/auth/login` | Log in |
+| POST | `/api/auth/logout` | Log out |
+| GET | `/api/auth/me` | Current user |
 | GET | `/api/products` | List products (paginated, filterable) |
 | GET | `/api/products/featured` | Featured products |
 | GET | `/api/products/{slug}` | Product detail |
@@ -105,6 +141,8 @@ Open [http://localhost:4321](http://localhost:4321)
 | POST | `/api/images/products/{id}` | Upload product image |
 | PUT | `/api/images/products/{id}/url` | Set image URL |
 | DELETE | `/api/images/products/{id}` | Remove product image |
+
+Creating, updating and deleting products and categories, and all `/api/images` endpoints, require an admin.
 
 ### Query Parameters for `/api/products`
 
