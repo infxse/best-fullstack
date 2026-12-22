@@ -3,6 +3,7 @@ namespace api.Controllers;
 using api.Data;
 using api.Dtos;
 using api.Services;
+using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
 
@@ -35,6 +36,7 @@ public class CategoriesController : ControllerBase
         return Ok(category);
     }
 
+    [Authorize(Roles = AdminSeed.Role)]
     [HttpPost]
     public async Task<ActionResult<CategoryDto>> CreateCategory([FromBody] CreateCategoryRequest request)
     {
@@ -60,6 +62,7 @@ public class CategoriesController : ControllerBase
                 category.Description, category.Icon, 0));
     }
 
+    [Authorize(Roles = AdminSeed.Role)]
     [HttpPut("{slug}")]
     public async Task<IActionResult> UpdateCategory(string slug, [FromBody] UpdateCategoryRequest request)
     {
@@ -74,6 +77,7 @@ public class CategoriesController : ControllerBase
         return Ok(new { updated = true, slug = category.Slug });
     }
 
+    [Authorize(Roles = AdminSeed.Role)]
     [HttpDelete("{slug}")]
     public async Task<IActionResult> DeleteCategory(string slug)
     {

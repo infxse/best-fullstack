@@ -5,13 +5,18 @@ using api.Dtos;
 
 namespace api.Tests;
 
-public class WriteTests : IDisposable
+public class WriteTests : IAsyncLifetime
 {
     private readonly ShopFactory _shop = new();
-    private readonly HttpClient _client;
+    private HttpClient _client = null!;
 
-    public WriteTests() => _client = _shop.CreateClient();
-    public void Dispose() => _shop.Dispose();
+    public async Task InitializeAsync() => _client = await _shop.CreateAdminClientAsync();
+
+    public Task DisposeAsync()
+    {
+        _shop.Dispose();
+        return Task.CompletedTask;
+    }
 
     private object NewProduct(string? slug = null) =>
         new { name = "Tom & Jerry's Mug", slug, description = "d", price = 5, categoryId = 1 };
