@@ -23,17 +23,24 @@ public class ProductsController : ControllerBase
         [FromQuery] int page = 1,
         [FromQuery] int pageSize = 12)
     {
-        var query = _db.Products.Include(p => p.Category).AsQueryable();
+        page = Math.Clamp(page, 1, 100_000);
+        pageSize = Math.Clamp(pageSize, 1, 100);
+
+        var query = _db.Products.AsQueryable();
 
         if (!string.IsNullOrEmpty(category))
             query = query.Where(p => p.Category.Slug == category);
 
         if (!string.IsNullOrEmpty(search))
+        {
+            // shortcut: SQLite LIKE ignores case for ASCII only; use full-text search if the catalog needs more.
+            var pattern = $"%{search.Replace("\\", "\\\\").Replace("%", "\\%").Replace("_", "\\_")}%";
             query = query.Where(p =>
-                p.Name.Contains(search) || p.Description.Contains(search));
+                EF.Functions.Like(p.Name, pattern, "\\") || EF.Functions.Like(p.Description, pattern, "\\"));
+        }
 
         if (!string.IsNullOrEmpty(tag))
-            query = query.Where(p => p.Tags.Contains(tag));
+            query = query.Where(p => ("," + p.Tags.Replace(" ", "") + ",").Contains("," + tag + ","));
 
         if (minPrice.HasValue)
             query = query.Where(p => p.Price >= minPrice.Value);
