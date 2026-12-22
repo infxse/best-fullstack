@@ -42,7 +42,7 @@ public class ProductsController : ControllerBase
         }
 
         if (!string.IsNullOrEmpty(tag))
-            query = query.Where(p => ("," + p.Tags.Replace(" ", "") + ",").Contains("," + tag + ","));
+            query = query.Where(p => ("," + p.Tags.Replace(" ", "") + ",").Contains("," + tag.Replace(" ", "") + ","));
 
         if (minPrice.HasValue)
             query = query.Where(p => p.Price >= minPrice.Value);

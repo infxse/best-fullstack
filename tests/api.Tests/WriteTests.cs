@@ -44,6 +44,15 @@ public class WriteTests : IAsyncLifetime
             (await _client.PutAsJsonAsync("/api/images/products/1/url", new { imageUrl })).StatusCode);
 
     [Fact]
+    public async Task Finds_products_by_a_tag_with_a_space()
+    {
+        (await _client.PutAsJsonAsync("/api/products/sample-product-one", new { tags = "new, limited edition" }))
+            .EnsureSuccessStatusCode();
+        var page = await _client.GetFromJsonAsync<PaginatedResult<ProductListDto>>("/api/products?tag=limited%20edition");
+        Assert.Equal("sample-product-one", Assert.Single(page!.Items).Slug);
+    }
+
+    [Fact]
     public async Task Uploads_and_removes_an_image()
     {
         var file = new ByteArrayContent([1, 2, 3]);
