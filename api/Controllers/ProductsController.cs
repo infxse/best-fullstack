@@ -3,6 +3,7 @@ namespace api.Controllers;
 using api.Data;
 using api.Dtos;
 using api.Services;
+using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
 
@@ -98,6 +99,7 @@ public class ProductsController : ControllerBase
         return Ok(product.ToDetailDto());
     }
 
+    [Authorize(Roles = AdminSeed.Role)]
     [HttpPost]
     public async Task<ActionResult<ProductDetailDto>> CreateProduct([FromBody] CreateProductRequest request)
     {
@@ -131,6 +133,7 @@ public class ProductsController : ControllerBase
         return Created($"/api/products/{product.Slug}", product.ToDetailDto());
     }
 
+    [Authorize(Roles = AdminSeed.Role)]
     [HttpPut("{slug}")]
     public async Task<IActionResult> UpdateProduct(string slug, [FromBody] UpdateProductRequest request)
     {
@@ -157,6 +160,7 @@ public class ProductsController : ControllerBase
         return Ok(new { updated = true, slug = product.Slug });
     }
 
+    [Authorize(Roles = AdminSeed.Role)]
     [HttpDelete("{slug}")]
     public async Task<IActionResult> DeleteProduct(string slug)
     {

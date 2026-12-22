@@ -2,11 +2,14 @@ namespace api.Controllers;
 
 using api.Data;
 using api.Dtos;
+using api.Services;
 using System.ComponentModel.DataAnnotations;
+using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
 
 [ApiController]
+[Authorize(Roles = AdminSeed.Role)]
 [Route("api/[controller]")]
 public class ImagesController : ControllerBase
 {

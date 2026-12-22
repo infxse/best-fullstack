@@ -65,6 +65,12 @@ public record PaginatedResult<T>(
     int TotalPages
 );
 
+public record CredentialsRequest(
+    [Required, EmailAddress, StringLength(254)] string Email,
+    [Required, StringLength(128)] string Password
+);
+public record UserDto(string Email, bool IsAdmin);
+
 public record CartItemDto(
     int ProductId,
     string Name,
