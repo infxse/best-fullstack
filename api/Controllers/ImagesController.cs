@@ -53,6 +53,7 @@ public class ImagesController : ControllerBase
 
         product.ImageUrl = $"/images/products/{fileName}";
         await _db.SaveChangesAsync();
+        DeleteImages(product.Slug, except: fileName);
 
         return Ok(new { imageUrl = product.ImageUrl, fileName });
     }
@@ -82,10 +83,23 @@ public class ImagesController : ControllerBase
                 System.IO.File.Delete(filePath);
         }
 
+        // The reset URL below must not bring back an older upload.
+        DeleteImages(product.Slug);
+
         product.ImageUrl = $"/images/products/{product.Slug}.jpg";
         await _db.SaveChangesAsync();
 
         return NoContent();
+    }
+
+    private void DeleteImages(string slug, string? except = null)
+    {
+        foreach (var ext in new[] { ".jpg", ".png", ".webp", ".avif" })
+        {
+            var fileName = Path.GetFileName(slug + ext);
+            var filePath = Path.Combine(_imagesDir, fileName);
+            if (fileName != except && System.IO.File.Exists(filePath)) System.IO.File.Delete(filePath);
+        }
     }
 
     [HttpGet("products")]
