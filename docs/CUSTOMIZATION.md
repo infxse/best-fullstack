@@ -31,14 +31,18 @@ web/public/images/products/
 
 The naming convention is `{product-slug}.{jpg|png|webp|avif}`.
 
-**Or via API:**
+**Or via API** (needs an admin, see the README):
 ```bash
+# Log in once; -b cookies.txt sends the session with each request
+curl -c cookies.txt -H "Content-Type: application/json" \
+  -d '{"email":"you@example.com","password":"..."}' http://localhost:5000/api/auth/login
+
 # Upload a file
-curl -X POST http://localhost:5000/api/images/products/1 \
+curl -b cookies.txt -X POST http://localhost:5000/api/images/products/1 \
   -F "file=@photo.jpg"
 
 # Set an external URL
-curl -X PUT http://localhost:5000/api/images/products/1/url \
+curl -b cookies.txt -X PUT http://localhost:5000/api/images/products/1/url \
   -H "Content-Type: application/json" \
   -d '{"imageUrl": "https://example.com/photo.jpg"}'
 ```

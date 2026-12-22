@@ -11,6 +11,11 @@ dev-api:
 dev-web:
     cd web && npm run dev
 
+# Run all tests
+test:
+    dotnet test tests/api.Tests
+    cd web && npm test
+
 # Build API
 build-api:
     cd api && dotnet build
