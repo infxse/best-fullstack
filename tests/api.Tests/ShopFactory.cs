@@ -13,6 +13,7 @@ public class ShopFactory : WebApplicationFactory<Program>
     protected override void ConfigureWebHost(IWebHostBuilder builder)
     {
         builder.UseSetting("ConnectionStrings:Shop", $"Data Source={Path.Combine(Root, "shop.db")}");
+        builder.UseSetting("Images:Directory", ImagesDir);
     }
 
     protected override void Dispose(bool disposing)

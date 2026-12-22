@@ -77,30 +77,30 @@ public record AddToCartRequest(int ProductId, [Range(1, CartStore.MaxQuantity)] 
 public record UpdateCartRequest([Range(int.MinValue, CartStore.MaxQuantity)] int Quantity);
 
 public record CreateProductRequest(
-    string Name,
-    string? Slug,
-    string Description,
-    decimal Price,
-    decimal? CompareAtPrice,
-    string? ImageUrl,
-    string? Tags,
+    [Required, StringLength(200)] string Name,
+    [StringLength(200)] string? Slug,
+    [Required, StringLength(4000)] string Description,
+    [Range(0, 1_000_000)] decimal Price,
+    [Range(0, 1_000_000)] decimal? CompareAtPrice,
+    [ImageUrl] string? ImageUrl,
+    [StringLength(200)] string? Tags,
     bool IsFeatured,
     int CategoryId
 );
 
 public record UpdateProductRequest(
-    string? Name,
-    string? Description,
-    decimal? Price,
-    decimal? CompareAtPrice,
-    string? ImageUrl,
-    string? Tags,
+    [StringLength(200, MinimumLength = 1)] string? Name,
+    [StringLength(4000)] string? Description,
+    [Range(0, 1_000_000)] decimal? Price,
+    [Range(0, 1_000_000)] decimal? CompareAtPrice,
+    [ImageUrl] string? ImageUrl,
+    [StringLength(200)] string? Tags,
     bool? IsFeatured,
     bool? InStock,
-    int? StockCount,
+    [Range(0, int.MaxValue)] int? StockCount,
     int? CategoryId
 );
 
 
-public record CreateCategoryRequest(string Name, string? Slug, string? Description, string? Icon);
+public record CreateCategoryRequest([Required, StringLength(100)] string Name, string? Slug, string? Description, string? Icon);
 public record UpdateCategoryRequest(string? Name, string? Description, string? Icon);

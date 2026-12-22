@@ -2,6 +2,7 @@ namespace api.Controllers;
 
 using api.Data;
 using api.Dtos;
+using api.Services;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
 
@@ -37,8 +38,8 @@ public class CategoriesController : ControllerBase
     [HttpPost]
     public async Task<ActionResult<CategoryDto>> CreateCategory([FromBody] CreateCategoryRequest request)
     {
-        var slug = request.Slug ?? request.Name.ToLowerInvariant()
-            .Replace(" ", "-").Replace("&", "and").Replace("'", "");
+        var slug = Slug.From(request.Slug ?? request.Name);
+        if (slug.Length == 0) return BadRequest(new { error = "Slug needs at least one letter or digit" });
 
         if (await _db.Categories.AnyAsync(c => c.Slug == slug))
             return BadRequest(new { error = $"Slug '{slug}' already exists" });
