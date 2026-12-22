@@ -16,7 +16,7 @@ test:
     dotnet test tests/api.Tests
     cd web && npm test
 
-# Run every quality check and test, same as CI
+# Run every quality check and test
 check: check-api check-web
 
 check-api:
