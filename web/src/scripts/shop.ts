@@ -1,0 +1,116 @@
+// Global behaviour. Listeners sit on document, so they survive page transitions
+// and also cover markup that is added later.
+import { cartItemHtml } from '../lib/html.ts';
+import { formatPrice } from '../lib/shop.config.ts';
+import { addToCart, cart, loadCart, setQuantity } from './cart.ts';
+import { closeSearch, liveSearch, openSearch, setMobileMenu } from './navbar.ts';
+import { closeQuickView, quickView } from './quick-view.ts';
+import { toast } from './toast.ts';
+import { syncWishlist, toggleWishlist } from './wishlist.ts';
+
+let emptyCartHtml = '';
+
+function setCartDrawer(open: boolean) {
+  const drawer = document.getElementById('cart-drawer');
+  const backdrop = document.getElementById('cart-drawer-backdrop');
+  if (drawer) drawer.style.transform = open ? 'translateX(0)' : 'translateX(100%)';
+  if (backdrop) backdrop.style.display = open ? 'block' : 'none';
+  document.body.style.overflow = open ? 'hidden' : '';
+}
+
+function renderCart() {
+  const badge = document.getElementById('cart-badge');
+  if (badge) {
+    badge.textContent = String(cart.count);
+    badge.style.display = cart.count > 0 ? 'flex' : 'none';
+  }
+  const items = document.getElementById('cart-items');
+  const footer = document.getElementById('cart-footer');
+  const total = document.getElementById('cart-total-price');
+  if (!items) return;
+  emptyCartHtml ||= items.innerHTML;
+  items.innerHTML = cart.items.length ? cart.items.map(cartItemHtml).join('') : emptyCartHtml;
+  if (footer) footer.style.display = cart.items.length ? 'block' : 'none';
+  if (total) total.textContent = formatPrice(cart.total);
+}
+
+async function share() {
+  if (navigator.share) {
+    await navigator.share({ title: document.title, url: location.href }).catch(() => {});
+  } else {
+    await navigator.clipboard.writeText(location.href);
+    toast('Link copied to clipboard!');
+  }
+}
+
+function stepQuantity(step: number) {
+  const input = document.getElementById('qty-input') as HTMLInputElement | null;
+  if (!input) return;
+  input.value = String(Math.min(Math.max(Number(input.value) + step, 1), Number(input.max) || 99));
+}
+
+const actions: Record<string, (el: HTMLElement) => void> = {
+  'add-to-cart': (el) => {
+    const input = el.dataset.quantityFrom ? (document.getElementById(el.dataset.quantityFrom) as HTMLInputElement) : null;
+    addToCart(Number(el.dataset.id), input ? Number(input.value) : 1);
+    closeQuickView();
+  },
+  'cart-set': (el) => setQuantity(Number(el.dataset.id), Number(el.dataset.quantity)),
+  'cart-open': () => setCartDrawer(true),
+  'cart-close': () => setCartDrawer(false),
+  wishlist: (el) => toggleWishlist(Number(el.dataset.id)),
+  'quick-view': (el) => quickView(el.dataset.slug!),
+  'quick-view-close': closeQuickView,
+  'search-open': openSearch,
+  'search-close': closeSearch,
+  'menu-open': () => setMobileMenu(true),
+  'menu-close': () => setMobileMenu(false),
+  'qty-step': (el) => stepQuantity(Number(el.dataset.step)),
+  share,
+  'back-to-top': () => window.scrollTo({ top: 0, behavior: 'smooth' }),
+};
+
+document.addEventListener('click', (event) => {
+  const el = (event.target as Element).closest<HTMLElement>('[data-action]');
+  if (!el) return;
+  // Buttons inside a product card must not follow the card's link.
+  event.preventDefault();
+  actions[el.dataset.action!]?.(el);
+}, true); // capture: run before the page-transition router sees the link
+
+document.addEventListener('input', (event) => {
+  const el = event.target as HTMLInputElement;
+  if (el.id === 'search-input') liveSearch(el.value);
+});
+
+document.addEventListener('keydown', (event) => {
+  if (event.key === 'Escape') {
+    closeQuickView();
+    closeSearch();
+  }
+  if (event.key === 'k' && (event.metaKey || event.ctrlKey)) {
+    event.preventDefault();
+    openSearch();
+  }
+});
+
+// "error" does not bubble, so catch it on the way down.
+document.addEventListener('error', (event) => {
+  const el = event.target as HTMLElement;
+  if (el.matches?.('[data-hide-on-error]')) el.style.display = 'none';
+}, true);
+
+window.addEventListener('scroll', () => {
+  const button = document.getElementById('back-to-top');
+  if (button) button.style.display = window.scrollY > 400 ? 'flex' : 'none';
+});
+
+document.addEventListener('cart:changed', renderCart);
+
+// Also fires on the first load.
+document.addEventListener('astro:page-load', () => {
+  document.body.style.overflow = '';
+  emptyCartHtml = '';
+  syncWishlist();
+  if (localStorage.getItem('cartId')) loadCart();
+});

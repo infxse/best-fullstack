@@ -4,6 +4,8 @@ import Layout from '../../layouts/Layout.astro';
 import ProductCard from '../../components/ProductCard.astro';
 import { shop } from '../../lib/shop.config';
 import { getProducts, getCategories } from '../../lib/api';
+import { productsUrl } from '../../lib/urls';
+import type { Category, PaginatedResult, Product } from '../../lib/api';
 
 const url = new URL(Astro.request.url);
 const params: Record<string, string> = {};
@@ -11,8 +13,8 @@ for (const [key, value] of url.searchParams) {
   params[key] = value;
 }
 
-let result: any = { items: [], totalCount: 0, page: 1, pageSize: 12, totalPages: 0 };
-let categories: any[] = [];
+let result: PaginatedResult<Product> = { items: [], totalCount: 0, page: 1, pageSize: 12, totalPages: 0 };
+let categories: Category[] = [];
 
 try {
   [result, categories] = await Promise.all([
@@ -61,12 +63,12 @@ const pageTitle = currentCategory
           <div class="filter-group">
             <h3 class="filter-title">Categories</h3>
             <div class="filter-options">
-              <a href="/products" class={`filter-option ${!currentCategory ? 'active' : ''}`}>
+              <a href={productsUrl(url.searchParams, { category: '' })} class={`filter-option ${!currentCategory ? 'active' : ''}`}>
                 All Categories
               </a>
               {categories.map(cat => (
                 <a
-                  href={`/products?category=${cat.slug}${currentSort ? `&sort=${currentSort}` : ''}`}
+                  href={productsUrl(url.searchParams, { category: cat.slug })}
                   class={`filter-option ${currentCategory === cat.slug ? 'active' : ''}`}
                 >
                   {cat.name}
@@ -88,7 +90,7 @@ const pageTitle = currentCategory
                 { value: 'popular', label: 'Most Popular' },
               ].map(opt => (
                 <a
-                  href={`/products?${currentCategory ? `category=${currentCategory}&` : ''}${currentTag ? `tag=${currentTag}&` : ''}${currentSearch ? `search=${currentSearch}&` : ''}${opt.value ? `sort=${opt.value}` : ''}`}
+                  href={productsUrl(url.searchParams, { sort: opt.value })}
                   class={`filter-option ${currentSort === opt.value ? 'active' : ''}`}
                 >
                   {opt.label}
@@ -114,7 +116,7 @@ const pageTitle = currentCategory
             <div class="filter-tags">
               {['new', 'bestseller', 'trending', 'sale', 'premium'].map(tag => (
                 <a
-                  href={`/products?tag=${tag}${currentCategory ? `&category=${currentCategory}` : ''}${currentSort ? `&sort=${currentSort}` : ''}`}
+                  href={productsUrl(url.searchParams, { tag: currentTag === tag ? '' : tag })}
                   class={`badge ${currentTag === tag ? `badge-${tag} active-tag` : ''} filter-tag`}
                   style={currentTag !== tag ? 'background:var(--bg-elevated);color:var(--text-secondary);' : ''}
                 >
@@ -129,7 +131,7 @@ const pageTitle = currentCategory
         <div class="products-main">
           {result.items.length > 0 ? (
             <div class="product-grid">
-              {result.items.map((p: any, i: number) => (
+              {result.items.map((p, i) => (
                 <ProductCard
                   id={p.id}
                   name={p.name}
@@ -160,13 +162,13 @@ const pageTitle = currentCategory
           {totalPages > 1 && (
             <div class="pagination">
               {currentPage > 1 && (
-                <a href={`/products?page=${currentPage - 1}${currentCategory ? `&category=${currentCategory}` : ''}${currentSort ? `&sort=${currentSort}` : ''}`} class="btn btn-secondary btn-sm">
+                <a href={productsUrl(url.searchParams, { page: String(currentPage - 1) })} class="btn btn-secondary btn-sm">
                   Previous
                 </a>
               )}
               <span class="pagination-info">Page {currentPage} of {totalPages}</span>
               {currentPage < totalPages && (
-                <a href={`/products?page=${currentPage + 1}${currentCategory ? `&category=${currentCategory}` : ''}${currentSort ? `&sort=${currentSort}` : ''}`} class="btn btn-secondary btn-sm">
+                <a href={productsUrl(url.searchParams, { page: String(currentPage + 1) })} class="btn btn-secondary btn-sm">
                   Next
                 </a>
               )}
@@ -179,30 +181,18 @@ const pageTitle = currentCategory
 </Layout>
 
 <script>
-  const applyPrice = document.getElementById('apply-price');
-  const priceMin = document.getElementById('price-min') as HTMLInputElement;
-  const priceMax = document.getElementById('price-max') as HTMLInputElement;
+  import { productsUrl } from '../../lib/urls.ts';
 
-  // Populate current values from URL
-  const params = new URLSearchParams(window.location.search);
-  if (params.get('minPrice')) priceMin.value = params.get('minPrice')!;
-  if (params.get('maxPrice')) priceMax.value = params.get('maxPrice')!;
-
-  applyPrice?.addEventListener('click', () => {
-    const url = new URL(window.location.href);
-    if (priceMin.value) url.searchParams.set('minPrice', priceMin.value);
-    else url.searchParams.delete('minPrice');
-    if (priceMax.value) url.searchParams.set('maxPrice', priceMax.value);
-    else url.searchParams.delete('maxPrice');
-    url.searchParams.set('page', '1');
-    window.location.href = url.toString();
-  });
-
-  // Apply on Enter key
-  [priceMin, priceMax].forEach(el => {
-    el?.addEventListener('keydown', (e: KeyboardEvent) => {
-      if (e.key === 'Enter') applyPrice?.click();
-    });
+  document.addEventListener('astro:page-load', () => {
+    const min = document.getElementById('price-min') as HTMLInputElement | null;
+    const max = document.getElementById('price-max') as HTMLInputElement | null;
+    if (!min || !max) return;
+    const params = new URLSearchParams(location.search);
+    min.value = params.get('minPrice') ?? '';
+    max.value = params.get('maxPrice') ?? '';
+    const apply = () => location.assign(productsUrl(params, { minPrice: min.value, maxPrice: max.value }));
+    document.getElementById('apply-price')?.addEventListener('click', apply);
+    [min, max].forEach((input) => input.addEventListener('keydown', (e) => e.key === 'Enter' && apply()));
   });
 </script>
 

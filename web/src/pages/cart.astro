@@ -19,33 +19,12 @@ import { shop } from '../lib/shop.config';
   </section>
 
   <script>
-    async function loadCartPage() {
-      const container = document.getElementById('cart-page-content');
-      if (!container) return;
+    import type { CartResponse } from '../lib/api.ts';
+    import { escapeHtml, quantityControlsHtml } from '../lib/html.ts';
+    import { formatPrice, shop } from '../lib/shop.config.ts';
+    import { cart, loadCart } from '../scripts/cart.ts';
 
-      const cartId = localStorage.getItem('cartId');
-      if (!cartId) {
-        renderEmpty(container);
-        return;
-      }
-
-      try {
-        const res = await fetch('/api/cart', {
-          headers: { 'X-Cart-Id': cartId }
-        });
-        if (!res.ok) throw new Error('Failed to load cart');
-        const data = await res.json();
-
-        if (data.items.length === 0) {
-          renderEmpty(container);
-          return;
-        }
-
-        renderCart(container, data);
-      } catch {
-        renderEmpty(container);
-      }
-    }
+    const { freeFrom, fee } = shop.shipping;
 
     function renderEmpty(container: HTMLElement) {
       container.innerHTML = `
@@ -60,7 +39,7 @@ import { shop } from '../lib/shop.config';
         </div>`;
     }
 
-    function renderCart(container: HTMLElement, data: any) {
+    function renderCart(container: HTMLElement, data: CartResponse) {
       container.innerHTML = `
         <div class="cart-items-list">
           <div class="cart-header-row">
@@ -70,7 +49,7 @@ import { shop } from '../lib/shop.config';
             <span>Total</span>
             <span></span>
           </div>
-          ${data.items.map((item: any) => `
+          ${data.items.map((item) => `
             <div class="cart-row animate-fade-in-up" data-product-id="${item.productId}">
               <div class="cart-product-info">
                 <div class="cart-product-thumb">
@@ -78,16 +57,12 @@ import { shop } from '../lib/shop.config';
                     <rect x="3" y="3" width="18" height="18" rx="2"/>
                   </svg>
                 </div>
-                <span class="cart-product-name">${item.name}</span>
+                <span class="cart-product-name">${escapeHtml(item.name)}</span>
               </div>
-              <span class="cart-product-price">$${item.price.toFixed(2)}</span>
-              <div class="quantity-controls">
-                <button onclick="changeQty(${item.productId}, ${item.quantity - 1})" class="qty-btn">−</button>
-                <span class="qty-value">${item.quantity}</span>
-                <button onclick="changeQty(${item.productId}, ${item.quantity + 1})" class="qty-btn">+</button>
-              </div>
-              <span class="cart-line-total">$${(item.price * item.quantity).toFixed(2)}</span>
-              <button onclick="removeItem(${item.productId})" class="btn-ghost" style="color:var(--danger);">
+              <span class="cart-product-price">${formatPrice(item.price)}</span>
+              ${quantityControlsHtml(item)}
+              <span class="cart-line-total">${formatPrice(item.price * item.quantity)}</span>
+              <button data-action="cart-set" data-id="${item.productId}" data-quantity="0" class="btn-ghost" aria-label="Remove item" style="color:var(--danger);">
                 <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M18 6L6 18M6 6l12 12"/></svg>
               </button>
             </div>
@@ -99,18 +74,18 @@ import { shop } from '../lib/shop.config';
             <h3>Order Summary</h3>
             <div class="summary-row">
               <span>Subtotal (${data.count} items)</span>
-              <span>$${data.total.toFixed(2)}</span>
+              <span>${formatPrice(data.total)}</span>
             </div>
             <div class="summary-row">
               <span>Shipping</span>
-              <span style="color:var(--success);">${data.total >= 99 ? 'Free' : '$9.99'}</span>
+              <span style="color:var(--success);">${data.total >= freeFrom ? 'Free' : formatPrice(fee)}</span>
             </div>
             <div class="summary-divider"></div>
             <div class="summary-row summary-total">
               <span>Total</span>
-              <span>$${(data.total + (data.total >= 99 ? 0 : 9.99)).toFixed(2)}</span>
+              <span>${formatPrice(data.total + (data.total >= freeFrom ? 0 : fee))}</span>
             </div>
-            ${data.total < 99 ? `<p class="free-shipping-hint">Add $${(99 - data.total).toFixed(2)} more for free shipping!</p>` : ''}
+            ${data.total < freeFrom ? `<p class="free-shipping-hint">Add ${formatPrice(freeFrom - data.total)} more for free shipping!</p>` : ''}
             <button class="btn btn-primary btn-lg" style="width:100%;margin-top:1.5rem;">
               Proceed to Checkout
             </button>
@@ -121,57 +96,23 @@ import { shop } from '../lib/shop.config';
         </div>`;
     }
 
-    (window as any).changeQty = async function(productId: number, quantity: number) {
-      const cartId = localStorage.getItem('cartId');
-      if (!cartId) return;
-      const res = await fetch(`/api/cart/${productId}`, {
-        method: 'PUT',
-        headers: { 'Content-Type': 'application/json', 'X-Cart-Id': cartId },
-        body: JSON.stringify({ quantity }),
-      });
-      if (res.ok) {
-        const data = await res.json();
-        const container = document.getElementById('cart-page-content');
-        if (container) {
-          if (data.items.length === 0) renderEmpty(container);
-          else renderCart(container, data);
-        }
-        // Update navbar badge
-        const badge = document.getElementById('cart-badge');
-        if (badge) {
-          badge.textContent = String(data.count);
-          badge.style.display = data.count > 0 ? 'flex' : 'none';
-        }
-      }
-    };
+    function render() {
+      const container = document.getElementById('cart-page-content');
+      if (!container) return;
+      if (cart.items.length === 0) renderEmpty(container);
+      else renderCart(container, cart);
+    }
 
-    (window as any).removeItem = async function(productId: number) {
-      const cartId = localStorage.getItem('cartId');
-      if (!cartId) return;
-      const res = await fetch(`/api/cart/${productId}`, {
-        method: 'DELETE',
-        headers: { 'X-Cart-Id': cartId },
-      });
-      if (res.ok) {
-        const data = await res.json();
-        const container = document.getElementById('cart-page-content');
-        if (container) {
-          if (data.items.length === 0) renderEmpty(container);
-          else renderCart(container, data);
-        }
-        const badge = document.getElementById('cart-badge');
-        if (badge) {
-          badge.textContent = String(data.count);
-          badge.style.display = data.count > 0 ? 'flex' : 'none';
-        }
-      }
-    };
-
-    loadCartPage();
+    document.addEventListener('cart:changed', render);
+    document.addEventListener('astro:page-load', async () => {
+      if (!document.getElementById('cart-page-content')) return;
+      if (!localStorage.getItem('cartId') || !(await loadCart())) render();
+    });
   </script>
 </Layout>
 
-<style>
+<!-- Global: the rows are filled in by a script. -->
+<style is:global>
   .cart-page {
     padding: 2rem 0 4rem;
     min-height: 60vh;

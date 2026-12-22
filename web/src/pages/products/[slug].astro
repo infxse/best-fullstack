@@ -3,23 +3,23 @@ export const prerender = false;
 import Layout from '../../layouts/Layout.astro';
 import ProductImage from '../../components/ProductImage.astro';
 import ProductCard from '../../components/ProductCard.astro';
-import { shop } from '../../lib/shop.config';
+import { formatPrice, shop } from '../../lib/shop.config';
 import { getProduct, getProducts } from '../../lib/api';
+import type { Product } from '../../lib/api';
 
 const { slug } = Astro.params;
 
-let product: any = null;
-let relatedProducts: any[] = [];
+let product: Product;
+let relatedProducts: Product[] = [];
 
 try {
   product = await getProduct(slug!);
   const related = await getProducts({ category: product.categorySlug, pageSize: '4' });
-  relatedProducts = related.items.filter((p: any) => p.slug !== slug).slice(0, 3);
+  relatedProducts = related.items.filter((p) => p.slug !== slug).slice(0, 3);
 } catch (e) {
   return Astro.redirect('/products');
 }
 
-if (!product) return Astro.redirect('/products');
 
 const fullStars = Math.floor(product.rating);
 const discount = product.compareAtPrice
@@ -79,10 +79,10 @@ const discount = product.compareAtPrice
           </div>
 
           <div class="product-price-section">
-            <span class="price" style="font-size:2rem;">${product.price.toFixed(2)}</span>
+            <span class="price" style="font-size:2rem;">{formatPrice(product.price)}</span>
             {product.compareAtPrice && (
               <>
-                <span class="price-compare" style="font-size:1.1rem;">${product.compareAtPrice.toFixed(2)}</span>
+                <span class="price-compare" style="font-size:1.1rem;">{formatPrice(product.compareAtPrice)}</span>
                 <span class="price-discount">Save {discount}%</span>
               </>
             )}
@@ -103,15 +103,17 @@ const discount = product.compareAtPrice
 
           <div class="product-actions">
             <div class="quantity-selector">
-              <button id="qty-minus" class="qty-btn">−</button>
+              <button id="qty-minus" data-action="qty-step" data-step="-1" aria-label="Decrease quantity" class="qty-btn">−</button>
               <input type="number" id="qty-input" value="1" min="1" max={product.stockCount} class="qty-input" />
-              <button id="qty-plus" class="qty-btn">+</button>
+              <button id="qty-plus" data-action="qty-step" data-step="1" aria-label="Increase quantity" class="qty-btn">+</button>
             </div>
             <button
               id="add-to-cart-btn"
               class="btn btn-primary btn-lg"
               style="flex:1;"
-              data-product-id={product.id}
+              data-action="add-to-cart"
+              data-id={product.id}
+              data-quantity-from="qty-input"
             >
               <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
                 <path d="M6 2L3 6v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V6l-3-4z"/>
@@ -127,14 +129,15 @@ const discount = product.compareAtPrice
             <button
               class="btn btn-secondary btn-sm"
               data-wishlist-id={product.id}
-              onclick={`window.toggleWishlist(${product.id})`}
+              data-action="wishlist"
+              data-id={product.id}
             >
               <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
                 <path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z"/>
               </svg>
               Wishlist
             </button>
-            <button id="share-btn" class="btn btn-secondary btn-sm">
+            <button id="share-btn" data-action="share" class="btn btn-secondary btn-sm">
               <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
                 <circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/>
                 <line x1="8.59" y1="13.51" x2="15.42" y2="17.49"/><line x1="15.41" y1="6.51" x2="8.59" y2="10.49"/>
@@ -147,7 +150,7 @@ const discount = product.compareAtPrice
           <div class="product-features">
             <div class="feature">
               <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="var(--accent)" stroke-width="2"><path d="M5 12h14"/><path d="M12 5l7 7-7 7"/></svg>
-              <span>Free shipping over $99</span>
+              <span>Free shipping over {formatPrice(shop.shipping.freeFrom)}</span>
             </div>
             <div class="feature">
               <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="var(--accent)" stroke-width="2"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg>
@@ -166,7 +169,7 @@ const discount = product.compareAtPrice
         <section class="reviews-section animate-fade-in-up">
           <h2 class="section-title" style="font-size:1.5rem;">Customer Reviews</h2>
           <div class="reviews-grid">
-            {product.reviews.map((review: any) => {
+            {product.reviews.map((review) => {
               const rStars = Math.floor(review.rating);
               return (
                 <div class="review-card">
@@ -197,7 +200,7 @@ const discount = product.compareAtPrice
         <section class="related-section">
           <h2 class="section-title" style="font-size:1.5rem;margin-bottom:1.5rem;">You Might Also Like</h2>
           <div class="product-grid">
-            {relatedProducts.map((p: any, i: number) => (
+            {relatedProducts.map((p, i) => (
               <ProductCard
                 id={p.id}
                 name={p.name}
@@ -219,51 +222,15 @@ const discount = product.compareAtPrice
   </section>
 
   <script>
-    const qtyInput = document.getElementById('qty-input') as HTMLInputElement;
-    const qtyMinus = document.getElementById('qty-minus');
-    const qtyPlus = document.getElementById('qty-plus');
-    const addBtn = document.getElementById('add-to-cart-btn');
-
-    qtyMinus?.addEventListener('click', () => {
-      const val = parseInt(qtyInput.value);
-      if (val > 1) qtyInput.value = String(val - 1);
-    });
-
-    qtyPlus?.addEventListener('click', () => {
-      const val = parseInt(qtyInput.value);
-      const max = parseInt(qtyInput.max);
-      if (val < max) qtyInput.value = String(val + 1);
-    });
-
-    addBtn?.addEventListener('click', () => {
-      const productId = parseInt(addBtn.dataset.productId!);
-      const quantity = parseInt(qtyInput.value);
-      (window as any).addToCart(productId, quantity);
-    });
-
-    // Share
-    document.getElementById('share-btn')?.addEventListener('click', async () => {
-      const url = window.location.href;
-      const title = document.title;
-      if (navigator.share) {
-        try { await navigator.share({ title, url }); } catch {}
-      } else {
-        await navigator.clipboard.writeText(url);
-        (window as any).showToast?.('Link copied to clipboard!') ||
-          alert('Link copied!');
-      }
-    });
-
-    // Track recently viewed
-    const currentSlug = window.location.pathname.split('/products/')[1];
-    if (currentSlug) {
+    document.addEventListener('astro:page-load', () => {
+      const slug = location.pathname.split('/products/')[1];
+      if (!slug) return;
       try {
-        let recent: string[] = JSON.parse(localStorage.getItem('recentlyViewed') || '[]');
-        recent = recent.filter(s => s !== currentSlug);
-        recent.unshift(currentSlug);
-        localStorage.setItem('recentlyViewed', JSON.stringify(recent.slice(0, 10)));
+        const recent: string[] = JSON.parse(localStorage.getItem('recentlyViewed') || '[]');
+        const next = [slug, ...recent.filter((s) => s !== slug)].slice(0, 10);
+        localStorage.setItem('recentlyViewed', JSON.stringify(next));
       } catch {}
-    }
+    });
   </script>
 </Layout>
 
