@@ -12,8 +12,8 @@
     "astro": "astro",
     "test": "node --test \"tests/**/*.test.ts\"",
     "check": "astro check",
-    "format": "prettier --write src tests astro.config.mjs",
-    "format:check": "prettier --check src tests astro.config.mjs"
+    "format": "prettier --write src tests astro.config.mjs ../scripts --config .prettierrc.json",
+    "format:check": "prettier --check src tests astro.config.mjs ../scripts --config .prettierrc.json"
   },
   "dependencies": {
     "@astrojs/node": "^11.2.1",
