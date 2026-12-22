@@ -1,5 +1,8 @@
 namespace api.Dtos;
 
+using System.ComponentModel.DataAnnotations;
+using api.Services;
+
 public record ProductListDto(
     int Id,
     string Name,
@@ -70,8 +73,8 @@ public record CartItemDto(
     int Quantity
 );
 
-public record AddToCartRequest(int ProductId, int Quantity = 1);
-public record UpdateCartRequest(int Quantity);
+public record AddToCartRequest(int ProductId, [Range(1, CartStore.MaxQuantity)] int Quantity = 1);
+public record UpdateCartRequest([Range(int.MinValue, CartStore.MaxQuantity)] int Quantity);
 
 public record CreateProductRequest(
     string Name,
