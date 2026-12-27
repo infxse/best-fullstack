@@ -1,6 +1,6 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { escapeHtml, productCardHtml, cartItemHtml } from '../src/lib/html.ts';
+import { escapeHtml, productCardHtml, cartItemHtml, quickViewHtml } from '../src/lib/html.ts';
 import { shippingFee, shop } from '../src/lib/shop.config.ts';
 import { productsUrl } from '../src/lib/urls.ts';
 
@@ -16,6 +16,16 @@ test('product and cart markup escape API data', () => {
     productCardHtml(product as never, { actions: true }) +
     cartItemHtml({ productId: 1, name: evil, imageUrl: evil, price: 5, quantity: 2 });
   assert.ok(!html.includes('<img src=x'));
+});
+
+test('quick view offers Add to Cart only for products in stock', () => {
+  const product = { id: 1, name: 'Mug', slug: 'mug', imageUrl: '', categoryName: 'Home', description: '', tags: '' };
+  const inStock = quickViewHtml({ ...product, inStock: true } as never);
+  assert.ok(inStock.includes('data-action="add-to-cart"'));
+  assert.ok(inStock.includes('Add to Cart'));
+  const soldOut = quickViewHtml({ ...product, inStock: false } as never);
+  assert.ok(!soldOut.includes('add-to-cart'));
+  assert.ok(soldOut.includes('disabled>Sold out</button>'));
 });
 
 test('productsUrl keeps filters and resets the page', () => {
