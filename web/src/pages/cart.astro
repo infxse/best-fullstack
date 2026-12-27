@@ -21,10 +21,10 @@ import { shop } from '../lib/shop.config';
   <script>
     import type { CartResponse } from '../lib/api.ts';
     import { escapeHtml, quantityControlsHtml } from '../lib/html.ts';
-    import { formatPrice, shop } from '../lib/shop.config.ts';
+    import { formatPrice, shippingFee, shop } from '../lib/shop.config.ts';
     import { cart, loadCart } from '../scripts/cart.ts';
 
-    const { freeFrom, fee } = shop.shipping;
+    const { freeFrom } = shop.shipping;
 
     function renderEmpty(container: HTMLElement) {
       container.innerHTML = `
@@ -40,6 +40,7 @@ import { shop } from '../lib/shop.config';
     }
 
     function renderCart(container: HTMLElement, data: CartResponse) {
+      const fee = shippingFee(data.total);
       container.innerHTML = `
         <div class="cart-items-list">
           <div class="cart-header-row">
@@ -82,12 +83,12 @@ import { shop } from '../lib/shop.config';
             </div>
             <div class="summary-row">
               <span>Shipping</span>
-              <span style="color:var(--success);">${data.total >= freeFrom ? 'Free' : formatPrice(fee)}</span>
+              <span style="color:var(--success);">${fee === 0 ? 'Free' : formatPrice(fee)}</span>
             </div>
             <div class="summary-divider"></div>
             <div class="summary-row summary-total">
               <span>Total</span>
-              <span>${formatPrice(data.total + (data.total >= freeFrom ? 0 : fee))}</span>
+              <span>${formatPrice(data.total + fee)}</span>
             </div>
             ${data.total < freeFrom ? `<p class="free-shipping-hint">Add ${formatPrice(freeFrom - data.total)} more for free shipping!</p>` : ''}
             <button class="btn btn-primary btn-lg" style="width:100%;margin-top:1.5rem;">

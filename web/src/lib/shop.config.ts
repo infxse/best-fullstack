@@ -15,6 +15,9 @@ export const shop = {
 
   shipping: { freeFrom: 99, fee: 9.99 },
 
+  // Shown on the product, about and info pages
+  policies: { returnDays: 30, warrantyYears: 2 },
+
   nav: {
     links: [
       { label: 'Home', href: '/' },
@@ -50,6 +53,7 @@ export const shop = {
         links: [
           { label: 'About', href: '/about' },
           { label: 'Contact', href: '/contact' },
+          { label: 'Shipping and Returns', href: '/info' },
         ],
       },
     ],
@@ -61,6 +65,10 @@ export const shop = {
     categoryDir: '/images/categories/',
   },
 } as const;
+
+export function shippingFee(total: number): number {
+  return total >= shop.shipping.freeFrom ? 0 : shop.shipping.fee;
+}
 
 export function formatPrice(price: number): string {
   return new Intl.NumberFormat(shop.currency.locale, {

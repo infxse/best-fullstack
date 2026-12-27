@@ -1,0 +1,297 @@
+---
+import Layout from '../layouts/Layout.astro';
+import { formatPrice, shippingFee, shop } from '../lib/shop.config';
+
+const { freeFrom } = shop.shipping;
+const { returnDays, warrantyYears } = shop.policies;
+const example = Math.round(freeFrom * 0.6);
+const max = Math.round(freeFrom * 1.5);
+---
+
+<Layout
+  title={`Shipping and returns — ${shop.name}`}
+  description={`Shipping costs, returns, warranty and accounts at ${shop.name}.`}
+>
+  <div class="container info-page">
+    <section class="calculator" aria-labelledby="info-title">
+      <div>
+        <h1 id="info-title">Shipping and returns</h1>
+        <p class="calculator-intro">Move the slider to your order value to see what shipping costs.</p>
+      </div>
+      <output id="shipping-result" for="order-value" class="calculator-result">
+        <span id="shipping-fee" class="calculator-fee">
+          {formatPrice(shippingFee(example))}
+        </span>
+        <span id="shipping-hint">{formatPrice(freeFrom - example)} more and shipping is free.</span>
+      </output>
+      <div class="calculator-control">
+        <label for="order-value">
+          Order value
+          <strong id="order-label">{formatPrice(example)}</strong>
+        </label>
+        <input
+          type="range"
+          id="order-value"
+          min="1"
+          max={max}
+          value={example}
+          style={`--fill:${(example / max) * 100}%`}
+        />
+      </div>
+    </section>
+
+    {/* TODO: Replace the texts below with your own terms */}
+    <section class="topic animate-fade-in-up">
+      <h2>Delivery</h2>
+      <div>
+        <p class="topic-lead">We ship worldwide, and every parcel is tracked.</p>
+        <p>
+          Shipping costs {formatPrice(shop.shipping.fee)} per order. From {formatPrice(freeFrom)} it is free. The cart
+          shows the exact amount before you order.
+        </p>
+      </div>
+    </section>
+
+    <section class="topic animate-fade-in-up">
+      <h2>Returns</h2>
+      <div>
+        <p class="topic-lead">You have {returnDays} days to send something back.</p>
+        <p>
+          You do not need to give a reason. Write to us on the <a href="/contact">contact page</a> and choose “Returns &
+          Exchanges” as the subject.
+        </p>
+      </div>
+    </section>
+
+    <section class="topic animate-fade-in-up">
+      <h2>Warranty</h2>
+      <div>
+        <p class="topic-lead">Every product has a {warrantyYears}-year warranty.</p>
+        <p>If something breaks, tell us which product it is and what happened.</p>
+      </div>
+    </section>
+
+    <section class="topic animate-fade-in-up">
+      <h2>Your account</h2>
+      <div class="questions">
+        <details>
+          <summary>Do I need an account to fill a cart?</summary>
+          <p>No. The cart works without one.</p>
+        </details>
+        <details>
+          <summary>Why is my wishlist empty on another device?</summary>
+          <p>The wishlist is saved in your browser, so each device has its own.</p>
+        </details>
+        <details>
+          <summary>What makes a good password?</summary>
+          <p>It needs at least 12 characters. A few random words work well.</p>
+        </details>
+      </div>
+    </section>
+
+    <section class="info-contact animate-fade-in-up">
+      <h2>Still have a question?</h2>
+      <a href="/contact" class="btn btn-primary btn-lg">
+        Contact us
+      </a>
+    </section>
+  </div>
+</Layout>
+
+<script>
+  import { formatPrice, shippingFee, shop } from '../lib/shop.config.ts';
+  import { pop } from '../scripts/motion.ts';
+
+  document.addEventListener('astro:page-load', () => {
+    const slider = document.getElementById('order-value') as HTMLInputElement | null;
+    const label = document.getElementById('order-label');
+    const fee = document.getElementById('shipping-fee');
+    const hint = document.getElementById('shipping-hint');
+    if (!slider || !label || !fee || !hint) return;
+
+    const update = () => {
+      const value = Number(slider.value);
+      const cost = shippingFee(value);
+      const text = cost === 0 ? 'Free' : formatPrice(cost);
+      slider.style.setProperty('--fill', `${(value / Number(slider.max)) * 100}%`);
+      slider.setAttribute('aria-valuetext', formatPrice(value));
+      label.textContent = formatPrice(value);
+      hint.textContent =
+        cost === 0
+          ? `Orders from ${formatPrice(shop.shipping.freeFrom)} ship for free.`
+          : `${formatPrice(shop.shipping.freeFrom - value)} more and shipping is free.`;
+      if (fee.textContent === text) return;
+      fee.textContent = text;
+      pop(fee);
+    };
+    slider.addEventListener('input', update);
+    update(); // The browser may restore an earlier slider position.
+  });
+</script>
+
+<style>
+  .info-page {
+    padding-top: clamp(1.5rem, 4vw, 3rem);
+    padding-bottom: 2rem;
+  }
+
+  .calculator {
+    display: grid;
+    gap: clamp(1.5rem, 4vw, 3rem);
+    padding: clamp(1.5rem, 5vw, 4rem);
+    background: var(--accent);
+    color: var(--on-accent);
+    border-radius: var(--radius-lg);
+    animation: unveil 0.8s cubic-bezier(0.2, 0.8, 0.2, 1) both;
+  }
+
+  h1 {
+    font-size: clamp(1.75rem, 4vw, 2.75rem);
+    letter-spacing: -0.02em;
+  }
+
+  .calculator-intro {
+    margin-top: 0.5rem;
+    font-size: 1.1rem;
+  }
+
+  .calculator-result {
+    gap: 1.25rem;
+    display: grid;
+    font-size: 1.1rem;
+  }
+
+  .calculator-fee {
+    justify-self: start;
+    transform-origin: left center;
+    font-family: var(--font-heading);
+    font-size: clamp(5rem, 19vw, 13rem);
+    font-weight: 700;
+    line-height: 0.95;
+    letter-spacing: -0.03em;
+    font-variant-numeric: tabular-nums;
+  }
+
+  .calculator-control label {
+    display: flex;
+    justify-content: space-between;
+    margin-bottom: 0.75rem;
+    font-size: 1.1rem;
+  }
+
+  input[type='range'] {
+    appearance: none;
+    display: block;
+    width: 100%;
+    height: 32px;
+    background:
+      linear-gradient(var(--on-accent) 0 0) left / var(--fill) 6px no-repeat,
+      linear-gradient(color-mix(in srgb, var(--on-accent) 25%, transparent) 0 0) center / 100% 6px no-repeat;
+    cursor: pointer;
+  }
+
+  input[type='range']:focus-visible {
+    outline-color: var(--on-accent);
+  }
+
+  input[type='range']::-webkit-slider-thumb {
+    appearance: none;
+    width: 32px;
+    height: 32px;
+    border-radius: 50%;
+    background: var(--on-accent);
+  }
+
+  input[type='range']::-moz-range-thumb {
+    width: 32px;
+    height: 32px;
+    border: none;
+    border-radius: 50%;
+    background: var(--on-accent);
+  }
+
+  .topic {
+    display: grid;
+    grid-template-columns: 1fr 2fr;
+    gap: 0.75rem 3rem;
+    padding-top: clamp(3rem, 7vw, 5.5rem);
+  }
+
+  h2 {
+    font-size: clamp(1.75rem, 3.5vw, 2.5rem);
+    letter-spacing: -0.02em;
+  }
+
+  .topic-lead {
+    margin-bottom: 0.75rem;
+    font-size: clamp(1.25rem, 2.5vw, 1.6rem);
+    line-height: 1.35;
+    color: var(--text-primary);
+  }
+
+  .topic p {
+    max-width: 58ch;
+  }
+
+  .topic p:not(.topic-lead) {
+    color: var(--text-secondary);
+  }
+
+  .topic a {
+    color: var(--text-primary);
+    text-decoration: underline;
+    text-underline-offset: 0.2em;
+  }
+
+  .questions {
+    display: grid;
+    gap: 0.5rem;
+    interpolate-size: allow-keywords;
+  }
+
+  details {
+    background: var(--bg-secondary);
+    border-radius: var(--radius-md);
+  }
+
+  summary {
+    padding: 1rem 1.25rem;
+    font-size: 1.1rem;
+    font-weight: 600;
+    cursor: pointer;
+  }
+
+  details p {
+    padding: 0 1.25rem 1.1rem;
+  }
+
+  details::details-content {
+    height: 0;
+    overflow: clip;
+    transition:
+      height var(--transition-normal),
+      content-visibility var(--transition-normal) allow-discrete;
+  }
+
+  details[open]::details-content {
+    height: auto;
+  }
+
+  .info-contact {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 1.5rem;
+    margin-top: clamp(3rem, 7vw, 5.5rem);
+    padding: clamp(1.5rem, 4vw, 3rem);
+    background: var(--bg-secondary);
+    border-radius: var(--radius-lg);
+  }
+
+  @media (max-width: 768px) {
+    .topic {
+      grid-template-columns: 1fr;
+    }
+  }
+</style>

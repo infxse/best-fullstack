@@ -18,6 +18,8 @@ export const shop = {
 
 **Everything updates automatically:** navbar logo, hero section, footer, page titles, price formatting.
 
+Shipping costs, return period and warranty are in the same file (`shipping`, `policies`). The info page (`web/src/pages/info.astro`) uses them; replace its texts with your own terms.
+
 ## 2. Replace Product Images (drop files)
 
 Drop images into `web/public/images/products/`:
