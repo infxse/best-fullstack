@@ -1,6 +1,6 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { escapeHtml, productCardHtml, cartItemHtml, quickViewHtml } from '../src/lib/html.ts';
+import { escapeHtml, productCardHtml, cartItemHtml, quickViewHtml, starsHtml } from '../src/lib/html.ts';
 import { shippingFee, shop } from '../src/lib/shop.config.ts';
 import { productsUrl } from '../src/lib/urls.ts';
 
@@ -27,6 +27,20 @@ test('quick view offers Add to Cart only for products in stock', () => {
   assert.ok(!soldOut.includes('add-to-cart'));
   assert.ok(soldOut.includes('disabled>Sold out</button>'));
   assert.equal(quickViewHtml({ ...product, inStock: true, stockCount: 0 } as never), soldOut);
+});
+
+test('starsHtml draws five stars and fills the whole ones', () => {
+  const filled = (html: string) => html.split('fill="currentColor"').length - 1;
+  for (const [rating, count] of [
+    [0, 0],
+    [3.7, 3],
+    [5, 5],
+  ]) {
+    const html = starsHtml(rating);
+    assert.equal(html.split('<svg').length - 1, 5);
+    assert.equal(filled(html), count);
+  }
+  assert.ok(starsHtml(4, 14).includes('width:14px;height:14px;'));
 });
 
 test('productsUrl keeps filters and resets the page', () => {

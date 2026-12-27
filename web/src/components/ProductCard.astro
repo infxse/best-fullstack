@@ -1,6 +1,7 @@
 ---
 import ProductImage from './ProductImage.astro';
 import { formatPrice } from '../lib/shop.config';
+import { starsHtml } from '../lib/html';
 
 interface Props {
   id: number;
@@ -32,7 +33,6 @@ const {
 
 const tagList = tags ? tags.split(',').filter(Boolean) : [];
 const discount = compareAtPrice ? Math.round((1 - price / compareAtPrice) * 100) : 0;
-const fullStars = Math.floor(rating);
 ---
 
 <article class={`product-card animate-fade-in-up stagger-${Math.min(index + 1, 6)}`}>
@@ -78,19 +78,7 @@ const fullStars = Math.floor(rating);
       <span class="product-card-category">{categoryName}</span>
       <h3 class="product-card-name">{name}</h3>
       <div class="product-card-rating">
-        <div class="stars">
-          {Array.from({ length: 5 }).map((_, i) => (
-            <svg
-              class="star"
-              viewBox="0 0 24 24"
-              fill={i < fullStars ? 'currentColor' : 'none'}
-              stroke="currentColor"
-              stroke-width="2"
-            >
-              <polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2" />
-            </svg>
-          ))}
-        </div>
+        <div class="stars" set:html={starsHtml(rating)} />
         <span class="product-card-review-count">({reviewCount})</span>
       </div>
       <div class="product-card-price">

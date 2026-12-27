@@ -5,7 +5,7 @@ import ProductImage from '../../components/ProductImage.astro';
 import ProductCard from '../../components/ProductCard.astro';
 import { formatPrice, shop } from '../../lib/shop.config';
 import { getProduct, getProducts } from '../../lib/api';
-import { isSoldOut } from '../../lib/html';
+import { isSoldOut, starsHtml } from '../../lib/html';
 import type { Product } from '../../lib/api';
 
 const { slug } = Astro.params;
@@ -22,7 +22,6 @@ try {
 }
 
 const soldOut = isSoldOut(product);
-const fullStars = Math.floor(product.rating);
 const discount = product.compareAtPrice ? Math.round((1 - product.price / product.compareAtPrice) * 100) : 0;
 ---
 
@@ -71,19 +70,7 @@ const discount = product.compareAtPrice ? Math.round((1 - product.price / produc
           <h1 class="product-name">{product.name}</h1>
 
           <div class="product-rating-row">
-            <div class="stars">
-              {Array.from({ length: 5 }).map((_, i) => (
-                <svg
-                  class="star"
-                  viewBox="0 0 24 24"
-                  fill={i < fullStars ? 'currentColor' : 'none'}
-                  stroke="currentColor"
-                  stroke-width="2"
-                >
-                  <polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2" />
-                </svg>
-              ))}
-            </div>
+            <div class="stars" set:html={starsHtml(product.rating)} />
             <span class="product-rating-text">{product.rating}</span>
             <span class="product-review-count">({product.reviewCount} reviews)</span>
           </div>
@@ -227,27 +214,13 @@ const discount = product.compareAtPrice ? Math.round((1 - product.price / produc
           </h2>
           <div class="reviews-grid">
             {product.reviews.map((review) => {
-              const rStars = Math.floor(review.rating);
               return (
                 <div class="review-card">
                   <div class="review-header">
                     <div class="review-avatar">{review.author.charAt(0)}</div>
                     <div>
                       <span class="review-author">{review.author}</span>
-                      <div class="stars" style="font-size:0;">
-                        {Array.from({ length: 5 }).map((_, i) => (
-                          <svg
-                            class="star"
-                            style="width:14px;height:14px;"
-                            viewBox="0 0 24 24"
-                            fill={i < rStars ? 'currentColor' : 'none'}
-                            stroke="currentColor"
-                            stroke-width="2"
-                          >
-                            <polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2" />
-                          </svg>
-                        ))}
-                      </div>
+                      <div class="stars" style="font-size:0;" set:html={starsHtml(review.rating, 14)} />
                     </div>
                   </div>
                   <p class="review-content">{review.content}</p>
