@@ -1,6 +1,6 @@
 # VØLT — Fullstack E-Commerce Blueprint
 
-fully written with claude to test it's capabilities.
+fully written with claude to test it's capabilities. Also using it to learn .NET and Astro using the issues. using claude as teacher.
 
 A **ready-to-use shop skeleton** built with **Astro 7** and **.NET 11**. Clone it, fill in your products — works for any niche: clothing, tech, food, music, supplements, you name it. VØLT is the name, the blueprint is the game.
 
