@@ -20,6 +20,8 @@ This is stage 1 of #24. Issues without the label, and `learning` issues, are nev
 - Only the repository owner can start a run, and only on issues the owner wrote.
 - The agent gets the title and text as they were when you added the label. Comments are ignored.
 - Editing the issue or removing the label before the run ends means no PR is opened.
+- The pull request has one commit per logical change. If a message does not follow our commit format, or the agent
+  leaves changes uncommitted, the run fails and no PR is opened.
 - Label one ticket at a time: GitHub keeps only one run waiting.
 
 ## Stop

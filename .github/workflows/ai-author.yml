@@ -59,11 +59,13 @@ jobs:
             Implement the ticket in ticket.md. Change only what it asks for and follow the style of the code.
             Add tests; a bug fix needs a test that fails without the fix. Never delete, skip or weaken tests.
             Finish with `just check-api` and `just check-web` passing. Do not change anything under .github/.
-            Do not commit or push; just leave your changes in the working tree.
+            Commit your work locally, one logical change per commit, and leave nothing uncommitted. Do not push.
+            Each commit message is one line that says what changed: `<type>: <description>`.
+            Types: feat, fix, chore, docs, refactor, ci. No body and no trailers.
           claude_args: >-
             --max-turns 40
             --permission-mode acceptEdits
-            --allowedTools "Read,Edit,Write,Glob,Grep,Bash(dotnet:*),Bash(npm:*),Bash(just:*),Bash(git status:*),Bash(git diff:*)"
+            --allowedTools "Read,Edit,Write,Glob,Grep,Bash(dotnet:*),Bash(npm:*),Bash(just:*),Bash(git status:*),Bash(git diff:*),Bash(git log:*),Bash(git add:*),Bash(git commit:*)"
 
       - name: Record the cost
         if: always() && steps.agent.outputs.execution_file
@@ -75,15 +77,15 @@ jobs:
             console.log("Cost (USD):", log.findLast((m) => m.type === "result")?.total_cost_usd ?? "unknown");
           ' >> "$GITHUB_STEP_SUMMARY"
 
-      - name: Collect the changes
+      - name: Collect the commits
         run: |
-          git add -A
-          git diff --cached --binary "$BASE_SHA" > "$RUNNER_TEMP/change.patch"
-          test -s "$RUNNER_TEMP/change.patch" || { echo "::error::The agent changed nothing."; exit 1; }
+          test -z "$(git status --porcelain)" || { git status --short; echo "::error::The agent left uncommitted changes."; exit 1; }
+          git format-patch --binary -o "$RUNNER_TEMP/changes" "$BASE_SHA..HEAD"
+          test -n "$(ls "$RUNNER_TEMP/changes")" || { echo "::error::The agent changed nothing."; exit 1; }
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7
         with:
-          name: change
-          path: ${{ runner.temp }}/change.patch
+          name: changes
+          path: ${{ runner.temp }}/changes
           retention-days: 7
 
   # No agent and no repository code runs here; only this job can write.
@@ -105,8 +107,8 @@ jobs:
           token: ${{ steps.app.outputs.token }}
       - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8
         with:
-          name: change
-          path: ${{ runner.temp }}
+          name: changes
+          path: ${{ runner.temp }}/changes
       - name: Open the pull request
         env:
           GH_TOKEN: ${{ steps.app.outputs.token }}
@@ -130,8 +132,13 @@ jobs:
           git config user.name "$SLUG[bot]"
           git config user.email "$(gh api "users/$SLUG%5Bbot%5D" -q .id)+$SLUG[bot]@users.noreply.github.com"
           git switch -c "ai/issue-$ISSUE"
-          git apply --index "$RUNNER_TEMP/change.patch"
-          git commit -m "$subject"
+          # Keep only the first line of each message, and commit as the app: the patches could name any author.
+          for patch in "$RUNNER_TEMP"/changes/*.patch; do
+            git am --keep-cr --keep-non-patch "$patch"
+            message=$(git log -1 --format=%s)
+            [[ "$message" =~ ^(feat|fix|chore|docs|refactor|ci):\ .+ ]] || { echo "::error::A commit message has the wrong format."; exit 1; }
+            git commit --amend --reset-author -m "$message"
+          done
           git push origin "ai/issue-$ISSUE"
           gh pr create --base "${{ github.event.repository.default_branch }}" --head "ai/issue-$ISSUE" \
             --title "$subject" --body "- Closes #$ISSUE
