@@ -7,5 +7,11 @@ using Microsoft.AspNetCore.Mvc;
 public class HealthController : ControllerBase
 {
     [HttpGet]
-    public IActionResult Get() => Ok(new { status = "Healthy", timestamp = DateTime.UtcNow });
+    public IActionResult Get() => Ok(
+        new
+        {
+            status = "Healthy",
+            timestamp = DateTime.UtcNow
+        }
+    );
 }
