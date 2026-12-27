@@ -44,6 +44,41 @@ export function productCardHtml(p: Product, options: { actions?: boolean } = {})
     </article>`;
 }
 
+export function quickViewHtml(p: Product): string {
+  const tags = p.tags
+    .split(',')
+    .filter(Boolean)
+    .map((t) => `<span class="badge badge-${escapeHtml(t)}">${escapeHtml(t)}</span>`)
+    .join('');
+  const add = p.inStock
+    ? `<button class="btn btn-primary btn-lg" data-action="add-to-cart" data-id="${p.id}">Add to Cart</button>`
+    : `<button class="btn btn-primary btn-lg" disabled>Sold out</button>`;
+  return `
+      <div class="quick-view-grid">
+        <div class="quick-view-image">
+          <img src="${escapeHtml(p.imageUrl)}" alt="${escapeHtml(p.name)}" data-hide-on-error>
+        </div>
+        <div class="quick-view-details">
+          <span class="quick-view-category">${escapeHtml(p.categoryName)}</span>
+          <h2 class="quick-view-name">${escapeHtml(p.name)}</h2>
+          <div class="quick-view-rating">${starsHtml(p.rating)} <span style="color:var(--text-muted);font-size:0.85rem;">(${p.reviewCount} reviews)</span></div>
+          <div class="quick-view-price">
+            <span class="price" style="font-size:1.5rem;">${formatPrice(p.price)}</span>
+            ${p.compareAtPrice ? `<span class="price-compare">${formatPrice(p.compareAtPrice)}</span>` : ''}
+          </div>
+          <p class="quick-view-desc">${escapeHtml(p.description)}</p>
+          <div class="quick-view-buttons">
+            ${add}
+            <a href="/products/${escapeHtml(p.slug)}" class="btn btn-secondary btn-lg">View Details</a>
+          </div>
+          <div class="quick-view-meta">
+            ${p.inStock ? '<span style="color:var(--success);">&#x2713; In Stock</span>' : '<span style="color:var(--danger);">Out of Stock</span>'}
+            ${tags}
+          </div>
+        </div>
+      </div>`;
+}
+
 export function cartItemHtml(item: CartItem): string {
   return `
     <div class="cart-item" style="animation: fadeIn 0.3s ease-out;">
