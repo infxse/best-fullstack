@@ -44,15 +44,20 @@ export function productCardHtml(p: Product, options: { actions?: boolean } = {})
     </article>`;
 }
 
+// The API refuses both. List results have no stock count.
+export function isSoldOut(p: Pick<Product, 'inStock' | 'stockCount'>): boolean {
+  return !p.inStock || p.stockCount === 0;
+}
+
 export function quickViewHtml(p: Product): string {
   const tags = p.tags
     .split(',')
     .filter(Boolean)
     .map((t) => `<span class="badge badge-${escapeHtml(t)}">${escapeHtml(t)}</span>`)
     .join('');
-  const add = p.inStock
-    ? `<button class="btn btn-primary btn-lg" data-action="add-to-cart" data-id="${p.id}">Add to Cart</button>`
-    : `<button class="btn btn-primary btn-lg" disabled>Sold out</button>`;
+  const add = isSoldOut(p)
+    ? `<button class="btn btn-primary btn-lg" disabled>Sold out</button>`
+    : `<button class="btn btn-primary btn-lg" data-action="add-to-cart" data-id="${p.id}">Add to Cart</button>`;
   return `
       <div class="quick-view-grid">
         <div class="quick-view-image">
@@ -72,7 +77,7 @@ export function quickViewHtml(p: Product): string {
             <a href="/products/${escapeHtml(p.slug)}" class="btn btn-secondary btn-lg">View Details</a>
           </div>
           <div class="quick-view-meta">
-            ${p.inStock ? '<span style="color:var(--success);">&#x2713; In Stock</span>' : '<span style="color:var(--danger);">Out of Stock</span>'}
+            ${isSoldOut(p) ? '<span style="color:var(--danger);">Out of Stock</span>' : '<span style="color:var(--success);">&#x2713; In Stock</span>'}
             ${tags}
           </div>
         </div>
