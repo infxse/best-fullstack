@@ -37,6 +37,8 @@ Open `web/src/styles/global.css`. The `:root` block defines the entire design sy
 3. **One accent:** `--accent` fills buttons in both themes, always with `--on-accent` as text
 4. **Accent as text needs its own token:** yellow is unreadable on white, so `--accent-text` is darker in the light theme
 
+The button in the navbar sets `data-theme` on `<html>`, which switches `color-scheme`. The choice is saved in `localStorage`, and an inline script in `Layout.astro` applies it before the first paint.
+
 ## Animation Library
 
 ### Entrance Animations

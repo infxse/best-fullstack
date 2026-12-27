@@ -1,19 +1,15 @@
 # Exercises: Phase 6 — CSS & Design
 
-## Exercise 6.1: Light Theme
+## Exercise 6.1: A Third Theme
 
-Create a complete light theme:
+The shop has a light and a dark theme. Add a high-contrast one:
 
-1. Define light mode colors in `[data-theme="light"]`
-2. All backgrounds, text, borders need new values
-3. Test every page — are there any hard-to-read elements?
-4. The gradient and accent colors should still work
+1. Read how `light-dark()` and `[data-theme]` work together in `web/src/styles/global.css`
+2. Add `[data-theme="contrast"]` with its own values for text, surfaces and borders
+3. Let the theme button in `web/src/scripts/shop.ts` step through all three
+4. Test every page — are there any hard-to-read elements?
 
-**Key light mode values to figure out:**
-- Background: white/light gray hierarchy
-- Text: dark gray hierarchy (not pure black)
-- Cards: white with subtle shadows instead of borders
-- Accent: same purple but maybe slightly adjusted
+**Think about:** `light-dark()` only knows two values. Which tokens does the third theme have to override?
 
 ## Exercise 6.2: Animation Performance
 
