@@ -86,6 +86,10 @@ jobs:
           ISSUE: ${{ needs.check.outputs.issue }}
         run: |
           gh api "repos/$GITHUB_REPOSITORY/issues/$ISSUE" --jq '"# " + .title + "\n\n" + (.body // "")' > ticket.md
+      # npm audit exits with an error when it finds something; the reviewer decides what that means.
+      - name: Run npm audit
+        working-directory: web
+        run: npm audit --package-lock-only > ../audit.txt 2>&1 || true
       - uses: anthropics/claude-code-action@bbf0250c9672175517039bce8e01e0ec1dfc7b23 # v1
         id: agent
         with:
@@ -101,6 +105,8 @@ jobs:
             Check that the change does what the ticket asks and nothing else, and look for bugs and security holes.
             New behaviour needs tests, and no test may be deleted, skipped or weakened.
             Each commit is one logical change with a message like `<type>: <description>`.
+            audit.txt holds the output of `npm audit` for web/, which CI does not run. Reject for a vulnerability only
+            if this change adds it or the ticket asks to fix it.
 
             Approve if nothing must be fixed. Do not reject for taste.
             In `findings`, write short Markdown bullets: when rejecting, the file and line, what is wrong and how to fix it;
