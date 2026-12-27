@@ -10,7 +10,7 @@ Edit `web/src/lib/shop.config.ts`:
 export const shop = {
   name: "YOUR BRAND",           // Navbar, footer, page titles
   tagline: "Your tagline here",
-  badge: "Summer Sale 2027",    // Hero badge text
+  badge: "Summer Sale 2027",    // Short note in the hero
   currency: { code: "EUR", symbol: "€", locale: "de-DE" },
   // ...
 };
@@ -79,23 +79,23 @@ Edit `web/src/styles/global.css`:
 
 ```css
 :root {
-  --accent: #7c5cfc;        /* Change to your brand color */
-  --accent-light: #a78bfa;
-  --accent-glow: rgba(124, 92, 252, 0.15);
-  --gradient-primary: linear-gradient(135deg, #7c5cfc 0%, #00c2ff 100%);
+  --accent: #ffd21f;       /* Buttons and other filled areas */
+  --accent-dark: #f0c000;  /* The same areas on hover */
+  --on-accent: #16181a;    /* Text on top of the accent */
+  --accent-text: light-dark(#6e5300, #ffd84d); /* Accent as text: light theme, dark theme */
 }
 ```
 
+`light-dark(a, b)` holds the light value first, then the dark one. Every surface and text color works the same way.
+
 **Example color schemes:**
 
-| Niche | Accent | Gradient |
+| Niche | `--accent` | `--on-accent` |
 |-------|--------|----------|
-| Tech / Electronics | `#7c5cfc` (purple) | purple → cyan |
-| Fashion | `#e879a8` (pink) | pink → gold |
-| Food / Organic | `#34d399` (green) | green → teal |
-| Sports / Fitness | `#f97316` (orange) | orange → yellow |
-| Music / Audio | `#8b5cf6` (violet) | violet → blue |
-| Luxury | `#d4a373` (gold) | gold → cream |
+| Fashion | `#f28ab5` (pink) | `#16181a` |
+| Food / Organic | `#1f7a4d` (green) | `#ffffff` |
+| Sports / Fitness | `#ff7a1a` (orange) | `#16181a` |
+| Music / Audio | `#2f5bea` (blue) | `#ffffff` |
 
 ## 5. Change Category Icons
 
@@ -107,7 +107,7 @@ To add a new icon, edit the `iconPaths` object in `web/src/components/CategoryCa
 
 ## 6. Change the Favicon
 
-Replace `web/public/favicon.svg` with your own SVG. For a quick change, just edit the gradient colors and letter in the existing SVG.
+Replace `web/public/favicon.svg` with your own SVG. For a quick change, just edit the color and letter in the existing SVG.
 
 ## 7. Navigation Links
 

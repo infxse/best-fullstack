@@ -233,7 +233,7 @@ const pageTitle = currentCategory
 
   .page-title {
     font-size: 2rem;
-    font-weight: 800;
+    font-weight: 700;
     letter-spacing: -0.02em;
     margin-bottom: 0.25rem;
   }
@@ -260,11 +260,8 @@ const pageTitle = currentCategory
   }
 
   .filter-title {
-    font-size: 0.8rem;
+    font-size: 1.05rem;
     font-weight: 700;
-    text-transform: uppercase;
-    letter-spacing: 0.05em;
-    color: var(--text-muted);
     margin-bottom: 0.75rem;
   }
 
@@ -286,13 +283,13 @@ const pageTitle = currentCategory
   }
 
   .filter-option:hover {
-    background: rgba(255, 255, 255, 0.03);
+    background: var(--bg-card-hover);
     color: var(--text-primary);
   }
 
   .filter-option.active {
     background: var(--accent-glow);
-    color: var(--accent-light);
+    color: var(--accent-text);
     font-weight: 600;
   }
 
@@ -310,16 +307,12 @@ const pageTitle = currentCategory
   .filter-tag {
     cursor: pointer;
     transition: all var(--transition-fast);
-    font-size: 0.7rem;
     padding: 0.3rem 0.7rem;
   }
 
-  .filter-tag:hover {
-    transform: translateY(-1px);
-  }
-
   .active-tag {
-    box-shadow: 0 0 12px rgba(124, 92, 252, 0.3);
+    background: var(--accent);
+    color: var(--on-accent);
   }
 
   .price-inputs {
@@ -344,11 +337,6 @@ const pageTitle = currentCategory
   .price-input::-webkit-inner-spin-button,
   .price-input::-webkit-outer-spin-button {
     -webkit-appearance: none;
-  }
-
-  .price-input:focus {
-    outline: none;
-    border-color: var(--accent);
   }
 
   .products-main {

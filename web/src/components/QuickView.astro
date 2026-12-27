@@ -15,8 +15,7 @@
   .quick-view-backdrop {
     position: fixed;
     inset: 0;
-    background: rgba(0, 0, 0, 0.7);
-    backdrop-filter: blur(8px);
+    background: var(--backdrop);
     z-index: 1000;
     animation: fadeIn 0.2s ease-out;
   }
@@ -99,7 +98,7 @@
   }
 
   .quick-view-image {
-    background: var(--gradient-card);
+    background: var(--bg-elevated);
     display: flex;
     align-items: center;
     justify-content: center;
@@ -131,10 +130,8 @@
 
   .quick-view-category {
     font-size: 0.75rem;
-    color: var(--accent-light);
+    color: var(--accent-text);
     font-weight: 500;
-    text-transform: uppercase;
-    letter-spacing: 0.05em;
   }
 
   .quick-view-name {

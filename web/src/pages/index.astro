@@ -27,7 +27,7 @@ try {
 ---
 
 <Layout>
-  <Hero />
+  <Hero product={products[0]} />
 
   <!-- Categories Section -->
   {categories.length > 0 && (
@@ -66,9 +66,6 @@ try {
           </div>
           <a href="/products" class="btn btn-secondary">
             View All
-            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-              <path d="M5 12h14M12 5l7 7-7 7" />
-            </svg>
           </a>
         </div>
         <div class="product-grid">
@@ -103,9 +100,6 @@ try {
           </div>
           <a href="/products?tag=bestseller" class="btn btn-secondary">
             See All
-            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-              <path d="M5 12h14M12 5l7 7-7 7" />
-            </svg>
           </a>
         </div>
       </div>
@@ -157,13 +151,7 @@ try {
           <p class="cta-subtitle">Join thousands of satisfied customers who chose quality over quantity.</p>
           <a href="/products" class="btn btn-primary btn-lg">
             Browse All Products
-            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-              <path d="M5 12h14M12 5l7 7-7 7" />
-            </svg>
           </a>
-        </div>
-        <div class="cta-decoration">
-          <div class="cta-orb"></div>
         </div>
       </div>
     </div>
@@ -196,87 +184,40 @@ try {
 </script>
 
 <style>
-  .section {
-    padding: 4rem 0;
-  }
-
-  .section-header {
-    display: flex;
-    justify-content: space-between;
-    align-items: flex-end;
-    margin-bottom: 2.5rem;
-    gap: 1rem;
-  }
-
-  .section-title {
-    font-size: 2rem;
-    font-weight: 800;
-    letter-spacing: -0.02em;
-    margin-bottom: 0.5rem;
-  }
-
-  .section-subtitle {
-    color: var(--text-muted);
-    font-size: 1rem;
-  }
-
   .category-grid {
     display: grid;
-    grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
+    grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
     gap: 1.25rem;
   }
 
   .cta-banner {
-    position: relative;
-    background: var(--bg-card);
-    border: 1px solid var(--border);
-    border-radius: var(--radius-xl);
-    padding: 4rem;
-    overflow: hidden;
-    text-align: center;
-  }
-
-  .cta-content {
-    position: relative;
-    z-index: 1;
+    background: var(--accent);
+    color: var(--on-accent);
+    border-radius: var(--radius-lg);
+    padding: clamp(2rem, 6vw, 4.5rem);
   }
 
   .cta-title {
-    font-size: 2rem;
-    font-weight: 800;
-    margin-bottom: 1rem;
-    letter-spacing: -0.02em;
+    font-size: clamp(2rem, 5vw, 3.5rem);
+    font-weight: 700;
+    letter-spacing: -0.03em;
+    margin-bottom: 0.75rem;
   }
 
   .cta-subtitle {
-    color: var(--text-secondary);
     font-size: 1.1rem;
+    max-width: 46ch;
     margin-bottom: 2rem;
-    max-width: 480px;
-    margin-left: auto;
-    margin-right: auto;
   }
 
-  .cta-decoration {
-    position: absolute;
-    inset: 0;
-    overflow: hidden;
-  }
-
-  .cta-orb {
-    position: absolute;
-    width: 500px;
-    height: 500px;
-    background: radial-gradient(circle, rgba(124, 92, 252, 0.1) 0%, transparent 70%);
-    top: 50%;
-    left: 50%;
-    transform: translate(-50%, -50%);
-    animation: float 6s ease-in-out infinite;
+  .cta-banner .btn {
+    background: var(--on-accent);
+    color: var(--accent);
   }
 
   .trending-scroll {
     overflow-x: auto;
-    padding: 0 1.5rem 1rem;
+    padding: 0 max(1.5rem, calc((100% - var(--container)) / 2 + 1.5rem)) 1rem;
     scrollbar-width: none;
     -ms-overflow-style: none;
   }
@@ -288,7 +229,6 @@ try {
   .trending-track {
     display: flex;
     gap: 1.25rem;
-    padding-right: 1.5rem;
   }
 
   .trending-item {
@@ -306,14 +246,6 @@ try {
     .trending-item {
       min-width: 260px;
       max-width: 260px;
-    }
-
-    .cta-banner {
-      padding: 3rem 2rem;
-    }
-
-    .cta-title {
-      font-size: 1.5rem;
     }
   }
 </style>

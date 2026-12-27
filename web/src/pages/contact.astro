@@ -53,7 +53,7 @@ import { shop } from '../lib/shop.config';
         <div class="contact-info animate-fade-in-up stagger-2">
           <div class="info-card">
             <div class="info-icon">
-              <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="var(--accent)" stroke-width="2">
+              <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="var(--accent-text)" stroke-width="2">
                 <path d="M4 4h16c1.1 0 2 .9 2 2v12c0 1.1-.9 2-2 2H4c-1.1 0-2-.9-2-2V6c0-1.1.9-2 2-2z" />
                 <polyline points="22,6 12,13 2,6" />
               </svg>
@@ -65,7 +65,7 @@ import { shop } from '../lib/shop.config';
 
           <div class="info-card">
             <div class="info-icon">
-              <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="var(--accent)" stroke-width="2">
+              <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="var(--accent-text)" stroke-width="2">
                 <path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z" />
                 <circle cx="12" cy="10" r="3" />
               </svg>
@@ -81,7 +81,7 @@ import { shop } from '../lib/shop.config';
 
           <div class="info-card">
             <div class="info-icon">
-              <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="var(--accent)" stroke-width="2">
+              <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="var(--accent-text)" stroke-width="2">
                 <circle cx="12" cy="12" r="10" />
                 <polyline points="12 6 12 12 16 14" />
               </svg>
@@ -111,11 +111,13 @@ import { shop } from '../lib/shop.config';
       setTimeout(() => {
         btn.textContent = 'Message Sent!';
         btn.style.background = 'var(--success)';
+        btn.style.color = 'var(--bg-primary)';
         (e.target as HTMLFormElement).reset();
 
         setTimeout(() => {
           btn.textContent = 'Send Message';
           btn.style.background = '';
+          btn.style.color = '';
           btn.disabled = false;
         }, 3000);
       }, 1000);
@@ -135,7 +137,7 @@ import { shop } from '../lib/shop.config';
 
   .contact-header h1 {
     font-size: 2.5rem;
-    font-weight: 800;
+    font-weight: 700;
     letter-spacing: -0.02em;
     margin-bottom: 0.5rem;
   }
@@ -188,13 +190,6 @@ import { shop } from '../lib/shop.config';
     font-size: 0.95rem;
     font-family: inherit;
     transition: border-color var(--transition-fast);
-  }
-
-  .form-group input:focus,
-  .form-group select:focus,
-  .form-group textarea:focus {
-    outline: none;
-    border-color: var(--accent);
   }
 
   .form-group textarea {

@@ -107,40 +107,6 @@ const fullStars = Math.floor(rating);
 </article>
 
 <style>
-  .product-card {
-    border-radius: var(--radius-lg);
-    overflow: hidden;
-    background: var(--bg-card);
-    border: 1px solid var(--border);
-    transition: all var(--transition-normal);
-  }
-
-  .product-card:hover {
-    border-color: var(--border-hover);
-    transform: translateY(-4px);
-    box-shadow: var(--shadow-lg);
-  }
-
-  .product-card-link {
-    display: block;
-  }
-
-  .product-card-image {
-    position: relative;
-    aspect-ratio: 4 / 3;
-    overflow: hidden;
-    background: var(--gradient-card);
-  }
-
-  .product-image-placeholder {
-    width: 100%;
-    height: 100%;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    background: linear-gradient(135deg, var(--bg-card) 0%, var(--bg-elevated) 100%);
-  }
-
   .product-badges {
     position: absolute;
     top: 0.75rem;
@@ -161,7 +127,8 @@ const fullStars = Math.floor(rating);
     transition: all var(--transition-normal);
   }
 
-  .product-card:hover .product-card-actions {
+  .product-card:hover .product-card-actions,
+  .product-card:focus-within .product-card-actions {
     opacity: 1;
     transform: translateY(0);
   }
@@ -173,7 +140,7 @@ const fullStars = Math.floor(rating);
     display: flex;
     align-items: center;
     justify-content: center;
-    background: var(--bg-primary);
+    background: var(--bg-card);
     border: 1px solid var(--border);
     border-radius: var(--radius-sm);
     color: var(--text-secondary);
@@ -183,15 +150,13 @@ const fullStars = Math.floor(rating);
   .product-card-add:hover {
     background: var(--accent);
     border-color: var(--accent);
-    color: white;
-    transform: scale(1.05);
+    color: var(--on-accent);
   }
 
   .product-card-quick-view:hover {
     background: var(--bg-elevated);
     border-color: var(--border-hover);
     color: var(--text-primary);
-    transform: scale(1.05);
   }
 
   .product-card-wishlist {
@@ -203,8 +168,7 @@ const fullStars = Math.floor(rating);
     display: flex;
     align-items: center;
     justify-content: center;
-    background: rgba(10, 10, 15, 0.6);
-    backdrop-filter: blur(8px);
+    background: var(--bg-card);
     border: none;
     border-radius: 50%;
     color: var(--text-secondary);
@@ -213,13 +177,13 @@ const fullStars = Math.floor(rating);
     z-index: 2;
   }
 
-  .product-card:hover .product-card-wishlist {
+  .product-card:hover .product-card-wishlist,
+  .product-card:focus-within .product-card-wishlist {
     opacity: 1;
   }
 
   .product-card-wishlist:hover {
     color: var(--danger);
-    transform: scale(1.15);
   }
 
   .product-card-wishlist.wishlisted {
@@ -231,34 +195,11 @@ const fullStars = Math.floor(rating);
     fill: currentColor;
   }
 
-  .product-card-body {
-    padding: 1rem 1.25rem 1.25rem;
-  }
-
-  .product-card-category {
-    font-size: 0.75rem;
-    color: var(--accent-light);
-    font-weight: 500;
-    text-transform: uppercase;
-    letter-spacing: 0.05em;
-  }
-
-  .product-card-name {
-    font-size: 1rem;
-    font-weight: 600;
-    margin: 0.35rem 0 0.5rem;
-    line-height: 1.3;
-    display: -webkit-box;
-    -webkit-line-clamp: 2;
-    -webkit-box-orient: vertical;
-    overflow: hidden;
-  }
-
   .product-card-rating {
     display: flex;
     align-items: center;
     gap: 0.4rem;
-    margin-bottom: 0.75rem;
+    margin-bottom: 0.35rem;
   }
 
   .product-card-review-count {
@@ -266,14 +207,12 @@ const fullStars = Math.floor(rating);
     color: var(--text-muted);
   }
 
-  .product-card-price {
-    display: flex;
-    align-items: baseline;
-    gap: 0.5rem;
-    flex-wrap: wrap;
-  }
-
-  .product-card-price .price {
-    font-size: 1.1rem;
+  /* Touch screens have no hover, so the buttons are always there. */
+  @media (hover: none) {
+    .product-card-actions,
+    .product-card-wishlist {
+      opacity: 1;
+      transform: none;
+    }
   }
 </style>

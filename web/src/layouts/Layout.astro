@@ -45,8 +45,6 @@ const { title = `${shop.name} — Premium Shop`, description = shop.description 
       </svg>
     </button>
     <div id="toast-container" class="toast-container"></div>
-
-    <div id="toast-container" class="toast-container"></div>
     <QuickView />
     <CartDrawer />
 
@@ -76,8 +74,7 @@ const { title = `${shop.name} — Premium Shop`, description = shop.description 
       .back-to-top:hover {
         background: var(--accent);
         border-color: var(--accent);
-        color: white;
-        transform: translateY(-2px);
+        color: var(--on-accent);
       }
     </style>
   </body>

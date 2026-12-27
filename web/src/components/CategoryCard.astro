@@ -58,93 +58,47 @@ const iconMap: Record<string, string> = {
   <h3 class="category-name">{name}</h3>
   <p class="category-desc">{description}</p>
   <span class="category-count">{productCount} products</span>
-  <div class="category-arrow">
-    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-      <path d="M5 12h14M12 5l7 7-7 7" />
-    </svg>
-  </div>
 </a>
 
 <style>
   .category-card {
-    display: flex;
-    flex-direction: column;
-    padding: 1.75rem;
-    background: var(--bg-card);
-    border: 1px solid var(--border);
+    display: grid;
+    grid-template-columns: auto 1fr;
+    column-gap: 1rem;
+    align-content: start;
+    padding: 1.5rem;
+    background: var(--bg-secondary);
     border-radius: var(--radius-lg);
-    transition: all var(--transition-normal);
-    position: relative;
-    overflow: hidden;
-  }
-
-  .category-card::before {
-    content: '';
-    position: absolute;
-    inset: 0;
-    background: var(--gradient-card);
-    opacity: 0;
-    transition: opacity var(--transition-normal);
+    transition:
+      background var(--transition-fast),
+      color var(--transition-fast);
   }
 
   .category-card:hover {
-    border-color: var(--accent);
-    transform: translateY(-4px);
-    box-shadow: var(--shadow-glow);
-  }
-
-  .category-card:hover::before {
-    opacity: 1;
+    background: var(--accent);
+    color: var(--on-accent);
   }
 
   .category-icon {
-    position: relative;
-    width: 56px;
-    height: 56px;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    background: rgba(124, 92, 252, 0.1);
-    border-radius: var(--radius-md);
-    color: var(--accent-light);
-    margin-bottom: 1.25rem;
+    grid-row: span 3;
   }
 
   .category-name {
-    position: relative;
-    font-size: 1.1rem;
+    font-size: 1.4rem;
     font-weight: 700;
-    margin-bottom: 0.5rem;
   }
 
-  .category-desc {
-    position: relative;
-    font-size: 0.85rem;
-    color: var(--text-muted);
-    line-height: 1.5;
-    margin-bottom: 1rem;
-    flex: 1;
+  .category-desc,
+  .category-count {
+    color: var(--text-secondary);
   }
 
   .category-count {
-    position: relative;
-    font-size: 0.8rem;
-    color: var(--text-secondary);
-    font-weight: 500;
+    font-size: 0.9rem;
+    margin-top: 0.75rem;
   }
 
-  .category-arrow {
-    position: absolute;
-    top: 1.5rem;
-    right: 1.5rem;
-    color: var(--text-muted);
-    opacity: 0;
-    transform: translateX(-8px);
-    transition: all var(--transition-normal);
-  }
-
-  .category-card:hover .category-arrow {
-    opacity: 1;
-    transform: translateX(0);
+  .category-card:hover :is(.category-desc, .category-count) {
+    color: inherit;
   }
 </style>

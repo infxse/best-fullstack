@@ -34,7 +34,7 @@ Or manage everything at runtime via the API — no code changes needed.
 | Frontend | [Astro 7](https://astro.build) — SSR pages, View Transitions |
 | Backend | [.NET 11](https://dotnet.microsoft.com) — Web API with Controllers |
 | Database | SQLite via EF Core — zero-config, file-based |
-| Styling | Custom CSS — animations, glass morphism, gradients |
+| Styling | Custom CSS — design tokens, light and dark theme |
 
 ## What's Included
 

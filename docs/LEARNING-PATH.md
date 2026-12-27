@@ -133,7 +133,7 @@ This project is designed as a hands-on learning journey. Each phase builds on th
 - Dark theme design — color theory
 - Responsive design — mobile-first approach
 - CSS animations (`@keyframes`, transitions)
-- Glass morphism and gradient effects
+- Light and dark theme with `light-dark()`
 - Intersection Observer for scroll animations
 
 **Read:** [docs/guides/06-css-design.md](guides/06-css-design.md)

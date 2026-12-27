@@ -106,7 +106,7 @@ background: rgba(10, 10, 15, 0.8);
 backdrop-filter: blur(20px) saturate(1.8);
 
 /* Gradient text */
-background: linear-gradient(135deg, #7c5cfc, #00c2ff);
+background: linear-gradient(135deg, #ffd21f, #ff7a1a);
 -webkit-background-clip: text;
 -webkit-text-fill-color: transparent;
 
