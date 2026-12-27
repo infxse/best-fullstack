@@ -13,7 +13,7 @@ concurrency:
   cancel-in-progress: true
 
 jobs:
-  api:
+  check-module-api:
     runs-on: ubuntu-24.04
     timeout-minutes: 15
     steps:
@@ -24,7 +24,7 @@ jobs:
       - run: sudo apt-get update && sudo apt-get install -y just
       - run: just check-api
 
-  web:
+  check-module-web:
     runs-on: ubuntu-24.04
     timeout-minutes: 15
     steps:
@@ -39,7 +39,7 @@ jobs:
         working-directory: web
       - run: just check-web
 
-  e2e:
+  check-e2e:
     runs-on: ubuntu-24.04
     timeout-minutes: 15
     steps:

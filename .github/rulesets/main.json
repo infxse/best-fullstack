@@ -40,11 +40,11 @@
         "strict_required_status_checks_policy": true,
         "required_status_checks": [
           {
-            "context": "api",
+            "context": "check-module-api",
             "integration_id": 15368
           },
           {
-            "context": "web",
+            "context": "check-module-web",
             "integration_id": 15368
           }
         ]
