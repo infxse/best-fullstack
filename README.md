@@ -174,12 +174,14 @@ See [docs/CUSTOMIZATION.md](docs/CUSTOMIZATION.md) for the full guide with examp
 ```
 best-fullstack/
 ├── api/                        # .NET 11 Web API
-│   ├── Controllers/            # API endpoints (Products, Categories, Cart, Images)
+│   ├── Controllers/            # API endpoints (Auth, Products, Categories, Cart, Images, Health)
 │   ├── Data/
 │   │   ├── SeedData.cs         # ← EDIT: Your products & categories go here
 │   │   └── ShopContext.cs      # EF Core database context
-│   ├── Models/                 # Entity models (Product, Category, Review)
-│   └── Dtos/                   # Request/response DTOs
+│   ├── Models/                 # Entity models (Product, Category, Review, CartItem)
+│   ├── Dtos/                   # Request/response DTOs
+│   ├── Services/               # Admin seed, password hashing, cart store, slugs
+│   └── Program.cs              # App entry point
 ├── web/                        # Astro 7 Frontend
 │   ├── src/
 │   │   ├── lib/
@@ -188,14 +190,28 @@ best-fullstack/
 │   │   ├── components/         # Reusable UI (Navbar, Hero, ProductCard, etc.)
 │   │   ├── layouts/            # Layout with cart drawer, quick view, transitions
 │   │   ├── pages/              # File-based routing (/, /products, /about, etc.)
+│   │   ├── scripts/            # Client-side scripts (cart, wishlist, quick view, etc.)
 │   │   └── styles/
 │   │       └── global.css      # ← EDIT: Theme colors (CSS variables at top)
-│   └── public/
-│       └── images/products/    # ← DROP: Product images here ({slug}.jpg)
+│   ├── public/
+│   │   └── images/products/    # ← DROP: Product images here ({slug}.jpg)
+│   ├── tests/                  # Frontend unit tests
+│   └── e2e/                    # Browser tests (Playwright)
+├── tests/
+│   └── api.Tests/              # API tests
 ├── scripts/
 │   ├── setup.mjs               # Interactive rebranding wizard
 │   └── examples/               # Example configs (protein, music, fashion)
-└── docs/                       # Learning guides & exercises
+├── docs/                       # Learning documentation
+│   ├── LEARNING-PATH.md        # Curriculum overview
+│   ├── CHEATSHEET.md           # Quick reference
+│   ├── CODING-STANDARDS.md     # Code style and quality checks
+│   ├── CUSTOMIZATION.md        # Full customization guide
+│   ├── AI-TICKETS.md           # AI ticket workflow
+│   ├── guides/                 # Concept guides (0-7)
+│   └── exercises/              # Hands-on exercises (0-7)
+├── justfile                    # Dev commands
+└── README.md
 ```
 
 ## Learning Path
@@ -216,33 +232,6 @@ This repo doubles as a **hands-on learning resource** for .NET + Astro fullstack
 | 7 | Production & Deployment | [guide](docs/guides/07-production.md) | [exercises](docs/exercises/07-production.md) |
 
 **Start here:** [docs/LEARNING-PATH.md](docs/LEARNING-PATH.md) | **Quick ref:** [docs/CHEATSHEET.md](docs/CHEATSHEET.md)
-
-## Project Structure
-
-```
-best-fullstack/
-├── api/                    # .NET 11 Web API
-│   ├── Controllers/        # API endpoints
-│   ├── Models/             # Entity models
-│   ├── Data/               # EF Core context & seed data
-│   ├── Dtos/               # Data transfer objects
-│   └── Program.cs          # App entry point
-├── web/                    # Astro 7 Frontend
-│   ├── src/
-│   │   ├── components/     # Astro components
-│   │   ├── layouts/        # Page layouts
-│   │   ├── pages/          # Routes
-│   │   ├── lib/            # API client
-│   │   └── styles/         # Global CSS
-│   └── public/             # Static assets
-├── docs/                   # Learning documentation
-│   ├── LEARNING-PATH.md    # Curriculum overview
-│   ├── CHEATSHEET.md       # Quick reference
-│   ├── guides/             # Concept guides (0-7)
-│   └── exercises/          # Hands-on exercises (0-7)
-├── justfile                # Dev commands
-└── README.md
-```
 
 ## License
 
