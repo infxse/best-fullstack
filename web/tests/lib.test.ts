@@ -26,6 +26,7 @@ test('quick view offers Add to Cart only for products in stock', () => {
   const soldOut = quickViewHtml({ ...product, inStock: false } as never);
   assert.ok(!soldOut.includes('add-to-cart'));
   assert.ok(soldOut.includes('disabled>Sold out</button>'));
+  assert.equal(quickViewHtml({ ...product, inStock: true, stockCount: 0 } as never), soldOut);
 });
 
 test('productsUrl keeps filters and resets the page', () => {
