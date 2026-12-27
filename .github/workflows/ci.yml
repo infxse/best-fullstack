@@ -39,7 +39,7 @@ jobs:
         working-directory: web
       - run: just check-web
 
-  e2e:
+  check-e2e:
     runs-on: ubuntu-24.04
     timeout-minutes: 15
     steps:
