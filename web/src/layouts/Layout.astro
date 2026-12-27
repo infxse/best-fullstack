@@ -23,6 +23,17 @@ const { title = `${shop.name} — Premium Shop`, description = shop.description 
     <meta name="description" content={description} />
     <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
     <title>{title}</title>
+    <!-- Inline, so the saved theme is set before the first paint. Page transitions reset <html>, so set it again. -->
+    <script is:inline>
+      function applyTheme() {
+        try {
+          const theme = localStorage.getItem('theme');
+          if (theme) document.documentElement.dataset.theme = theme;
+        } catch {}
+      }
+      applyTheme();
+      document.addEventListener('astro:after-swap', applyTheme);
+    </script>
     <ClientRouter />
   </head>
   <body>

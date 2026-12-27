@@ -34,6 +34,16 @@ function renderCart() {
   if (total) total.textContent = formatPrice(cart.total);
 }
 
+function toggleTheme() {
+  const root = document.documentElement;
+  const current = root.dataset.theme ?? (matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light');
+  const next = current === 'dark' ? 'light' : 'dark';
+  root.dataset.theme = next;
+  try {
+    localStorage.setItem('theme', next);
+  } catch {} // Storage can be blocked; the theme then lasts until the next page.
+}
+
 async function share() {
   if (navigator.share) {
     await navigator.share({ title: document.title, url: location.href }).catch(() => {});
@@ -71,6 +81,7 @@ const actions: Record<string, (el: HTMLElement) => void> = {
     readQuantity('qty-input', Number(el.dataset.step));
   },
   share,
+  'theme-toggle': toggleTheme,
   'back-to-top': () => window.scrollTo({ top: 0, behavior: 'smooth' }),
 };
 
