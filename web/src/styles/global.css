@@ -320,11 +320,6 @@ button {
   color: var(--warning);
 }
 
-.star {
-  width: 16px;
-  height: 16px;
-}
-
 /* Price */
 .price {
   font-weight: 700;
