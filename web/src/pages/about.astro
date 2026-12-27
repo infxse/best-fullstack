@@ -1,6 +1,6 @@
 ---
 import Layout from '../layouts/Layout.astro';
-import { shop } from '../lib/shop.config';
+import { formatPrice, shop } from '../lib/shop.config';
 ---
 
 <Layout title={`About — ${shop.name}`}>
@@ -51,8 +51,8 @@ import { shop } from '../lib/shop.config';
           </div>
           <h3>Global Reach</h3>
           <p>
-            We ship worldwide with tracked delivery. Free shipping on orders over $99. 30-day returns, no questions
-            asked.
+            We ship worldwide with tracked delivery. Free shipping on orders over {formatPrice(shop.shipping.freeFrom)}.
+            {shop.policies.returnDays}-day returns, no questions asked.
           </p>
         </div>
       </div>
@@ -79,7 +79,7 @@ import { shop } from '../lib/shop.config';
           <span class="stat-label">Average Rating</span>
         </div>
         <div class="stat">
-          <span class="stat-number">30</span>
+          <span class="stat-number">{shop.policies.returnDays}</span>
           <span class="stat-label">Day Returns</span>
         </div>
         <div class="stat">
