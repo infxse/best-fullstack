@@ -51,10 +51,50 @@ public class WriteTests : IAsyncLifetime
         Assert.Equal("sample-product-one", Assert.Single(page!.Items).Slug);
     }
 
+    private static readonly Dictionary<string, byte[]> Samples = new()
+    {
+        ["image/jpeg"] = [0xFF, 0xD8, 0xFF, 0xE0, 0, 0, 0, 0, 0, 0, 0, 0],
+        ["image/png"] = [0x89, 0x50, 0x4E, 0x47, 0x0D, 0x0A, 0x1A, 0x0A, 0, 0, 0, 0],
+        ["image/webp"] = [.. "RIFF"u8, 0, 0, 0, 0, .. "WEBP"u8],
+        ["image/avif"] = [0, 0, 0, 0x1C, .. "ftypavif"u8],
+    };
+
+    private Task<HttpResponseMessage> Post(string type, byte[] bytes)
+    {
+        var file = new ByteArrayContent(bytes);
+        file.Headers.ContentType = new MediaTypeHeaderValue(type);
+        var form = new MultipartFormDataContent { { file, "file", "x" } };
+        return _client.PostAsync("/api/images/products/1", form);
+    }
+
+    [Theory]
+    [InlineData("image/jpeg", ".jpg")]
+    [InlineData("image/png", ".png")]
+    [InlineData("image/webp", ".webp")]
+    [InlineData("image/avif", ".avif")]
+    public async Task Accepts_each_image_format(string type, string ext)
+    {
+        (await Post(type, Samples[type])).EnsureSuccessStatusCode();
+        Assert.True(File.Exists(Path.Combine(_shop.ImagesDir, "sample-product-one" + ext)));
+    }
+
+    [Theory]
+    [InlineData("image/png", new byte[] { 1, 2, 3 })]
+    [InlineData("image/png", new byte[0])]
+    [InlineData("image/jpeg", new byte[] { 0x89, 0x50, 0x4E, 0x47, 0x0D, 0x0A, 0x1A, 0x0A, 0, 0, 0, 0 })]
+    public async Task Rejects_files_that_are_not_the_claimed_image_and_keeps_the_old_one(string type, byte[] bytes)
+    {
+        await Upload("image/jpeg");
+        var response = await Post(type, bytes);
+        Assert.Equal(HttpStatusCode.BadRequest, response.StatusCode);
+        Assert.Contains("error", await response.Content.ReadAsStringAsync());
+        Assert.Equal("sample-product-one.jpg", Path.GetFileName(Assert.Single(Directory.GetFiles(_shop.ImagesDir))));
+    }
+
     [Fact]
     public async Task Uploads_and_removes_an_image()
     {
-        var file = new ByteArrayContent([1, 2, 3]);
+        var file = new ByteArrayContent(Samples["image/png"]);
         file.Headers.ContentType = new MediaTypeHeaderValue("image/png");
         using var form = new MultipartFormDataContent { { file, "file", "x.png" } };
         (await _client.PostAsync("/api/images/products/1", form)).EnsureSuccessStatusCode();
@@ -67,10 +107,7 @@ public class WriteTests : IAsyncLifetime
 
     private async Task Upload(string type)
     {
-        var file = new ByteArrayContent([1, 2, 3]);
-        file.Headers.ContentType = new MediaTypeHeaderValue(type);
-        using var form = new MultipartFormDataContent { { file, "file", "x" } };
-        (await _client.PostAsync("/api/images/products/1", form)).EnsureSuccessStatusCode();
+        (await Post(type, Samples[type])).EnsureSuccessStatusCode();
     }
 
     [Fact]

@@ -34,6 +34,9 @@ public class ImagesController : ControllerBase
         if (!allowedTypes.Contains(file.ContentType))
             return BadRequest(new { error = "Only JPEG, PNG, WebP and AVIF images are allowed." });
 
+        if (!await MatchesContentType(file))
+            return BadRequest(new { error = "The file content does not match its image type." });
+
         var ext = file.ContentType switch
         {
             "image/jpeg" => ".jpg",
@@ -90,6 +93,24 @@ public class ImagesController : ControllerBase
         await _db.SaveChangesAsync();
 
         return NoContent();
+    }
+
+    private static async Task<bool> MatchesContentType(IFormFile file)
+    {
+        var head = new byte[12];
+        await using var input = file.OpenReadStream();
+        var read = await input.ReadAtLeastAsync(head, head.Length, throwOnEndOfStream: false);
+        var bytes = head.AsSpan(0, read);
+
+        return file.ContentType switch
+        {
+            "image/jpeg" => bytes.StartsWith(new byte[] { 0xFF, 0xD8, 0xFF }),
+            "image/png" => bytes.StartsWith(new byte[] { 0x89, 0x50, 0x4E, 0x47, 0x0D, 0x0A, 0x1A, 0x0A }),
+            "image/webp" => bytes.Length == 12 && bytes[..4].SequenceEqual("RIFF"u8) && bytes[8..].SequenceEqual("WEBP"u8),
+            "image/avif" => bytes.Length == 12 && bytes[4..8].SequenceEqual("ftyp"u8)
+                            && (bytes[8..].SequenceEqual("avif"u8) || bytes[8..].SequenceEqual("avis"u8)),
+            _ => false
+        };
     }
 
     private void DeleteImages(string slug, string? except = null)
