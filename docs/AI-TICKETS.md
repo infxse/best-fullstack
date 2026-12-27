@@ -1,7 +1,7 @@
 # AI tickets
 
-Add the label `ai-ticket` to an issue and an agent opens a pull request for it. You review and merge.
-This is stage 1 of #24. Issues without the label, and `learning` issues, are never touched.
+Add the label `ai-ticket` to an issue and an agent opens a pull request for it. A second agent reviews it, and you merge.
+This is stage 2 of #24. Issues without the label, and `learning` issues, are never touched.
 
 ## Setup (once)
 
@@ -24,11 +24,21 @@ This is stage 1 of #24. Issues without the label, and `learning` issues, are nev
   leaves changes uncommitted, the run fails and no PR is opened.
 - Label one ticket at a time: GitHub keeps only one run waiting.
 
+## Review
+
+When CI is done on a pull request of the author agent, `ai-reviewer.yml` starts:
+
+- CI failed, or the reviewer asks for changes: an agent pushes fixes, and CI and the review start again. At most 3 times.
+- Each round leaves one comment: **fixing**, **ready for you to merge** or **needs you**. It never approves or merges.
+- To review again, re-run CI on the pull request.
+
 ## Stop
 
 Set `AI_ENABLED` to `false`, and cancel a running job under Actions.
+Removing `ai-ticket` from the issue stops the review of its pull request.
 
 ## Limits to know
 
 - The agent runs code (builds and tests) while it holds the Claude token. Read an issue before you label it.
-- Stage 1 does not mark protected areas (login, dependencies, migrations). Check them in your review.
+- The reviewer names changes to protected areas (login, dependencies, migrations), but nothing enforces that.
+  Check them yourself. It is also only an AI: its approval does not replace your review.
