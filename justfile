@@ -1,5 +1,11 @@
 set shell := ["bash", "-cu"]
 
+# Built into just since 1.37, but CI installs an older version
+BOLD := '\033[1m'
+GREEN := '\033[32m'
+YELLOW := '\033[33m'
+NORMAL := '\033[0m'
+
 default: help
 
 # Start everything
