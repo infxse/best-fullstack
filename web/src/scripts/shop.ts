@@ -3,12 +3,14 @@
 import { cartItemHtml } from '../lib/html.ts';
 import { formatPrice } from '../lib/shop.config.ts';
 import { addToCart, cart, loadCart, setQuantity } from './cart.ts';
+import { crossFade, flyToCart, pop } from './motion.ts';
 import { closeSearch, liveSearch, openSearch, setMobileMenu } from './navbar.ts';
 import { closeQuickView, quickView } from './quick-view.ts';
 import { toast } from './toast.ts';
 import { syncWishlist, toggleWishlist } from './wishlist.ts';
 
 let emptyCartHtml = '';
+let shownCount = 0;
 
 function setCartDrawer(open: boolean) {
   const drawer = document.getElementById('cart-drawer');
@@ -23,6 +25,8 @@ function renderCart() {
   if (badge) {
     badge.textContent = String(cart.count);
     badge.style.display = cart.count > 0 ? 'flex' : 'none';
+    if (cart.count > shownCount) pop(badge);
+    shownCount = cart.count;
   }
   const items = document.getElementById('cart-items');
   const footer = document.getElementById('cart-footer');
@@ -38,7 +42,7 @@ function toggleTheme() {
   const root = document.documentElement;
   const current = root.dataset.theme ?? (matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light');
   const next = current === 'dark' ? 'light' : 'dark';
-  root.dataset.theme = next;
+  crossFade(() => (root.dataset.theme = next));
   try {
     localStorage.setItem('theme', next);
   } catch {} // Storage can be blocked; the theme then lasts until the next page.
@@ -64,13 +68,17 @@ function readQuantity(id: string, step = 0): number {
 
 const actions: Record<string, (el: HTMLElement) => void> = {
   'add-to-cart': (el) => {
+    flyToCart(el);
     addToCart(Number(el.dataset.id), el.dataset.quantityFrom ? readQuantity(el.dataset.quantityFrom) : 1);
     closeQuickView();
   },
   'cart-set': (el) => setQuantity(Number(el.dataset.id), Number(el.dataset.quantity)),
   'cart-open': () => setCartDrawer(true),
   'cart-close': () => setCartDrawer(false),
-  wishlist: (el) => toggleWishlist(Number(el.dataset.id)),
+  wishlist: (el) => {
+    toggleWishlist(Number(el.dataset.id));
+    pop(el.querySelector('svg'));
+  },
   'quick-view': (el) => quickView(el.dataset.slug!),
   'quick-view-close': closeQuickView,
   'search-open': openSearch,
