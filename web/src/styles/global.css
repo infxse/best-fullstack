@@ -244,6 +244,13 @@ button {
   scale: 0.97;
 }
 
+.btn:disabled,
+.qty-btn:disabled,
+.qty-input:disabled {
+  opacity: 0.5;
+  pointer-events: none;
+}
+
 .btn-primary {
   background: var(--accent);
   color: var(--on-accent);
