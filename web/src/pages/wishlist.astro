@@ -56,15 +56,21 @@ export const prerender = false;
       grid.innerHTML = '';
       return;
     }
-    // shortcut: only the first 100 products are searched; add an "ids" filter to the API for bigger catalogs.
-    const res = await fetch('/api/products?pageSize=100').catch(() => null);
-    if (!res?.ok) {
+    const chunks: number[][] = [];
+    for (let i = 0; i < ids.length; i += 100) chunks.push(ids.slice(i, i + 100));
+    const responses = await Promise.all(
+      chunks.map((chunk) =>
+        fetch(`/api/products?pageSize=100&ids=${chunk.join(',')}`)
+          .then((res) => (res.ok ? (res.json() as Promise<PaginatedResult<Product>>) : null))
+          .catch(() => null),
+      ),
+    );
+    if (responses.some((data) => !data)) {
       count.textContent = 'Could not load your wishlist';
       return;
     }
-    const data: PaginatedResult<Product> = await res.json();
-    grid.innerHTML = data.items
-      .filter((p) => ids.includes(p.id))
+    grid.innerHTML = responses
+      .flatMap((data) => data!.items)
       .map((p) => productCardHtml(p, { actions: true }))
       .join('');
   }
