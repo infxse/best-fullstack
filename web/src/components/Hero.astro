@@ -12,7 +12,7 @@ const { product } = Astro.props;
 
 <section class="hero">
   <div class:list={['container', 'hero-content', { 'hero-split': product }]}>
-    <div>
+    <div class="hero-copy">
       <h1 class="hero-title">{`${shop.hero.heading} ${shop.hero.headingAccent}`}</h1>
       <p class="hero-subtitle">{shop.hero.subtitle}</p>
       <div class="hero-actions">
@@ -60,6 +60,18 @@ const { product } = Astro.props;
     margin-bottom: 1.5rem;
   }
 
+  .hero-copy > * {
+    animation: fadeInUp 0.6s cubic-bezier(0.2, 0.8, 0.2, 1) both;
+  }
+
+  .hero-copy > :nth-child(2) {
+    animation-delay: 80ms;
+  }
+
+  .hero-copy > :nth-child(n + 3) {
+    animation-delay: 160ms;
+  }
+
   .hero-subtitle {
     font-size: 1.15rem;
     color: var(--text-secondary);
@@ -85,6 +97,7 @@ const { product } = Astro.props;
     aspect-ratio: 1;
     border-radius: var(--radius-lg);
     overflow: hidden;
+    animation: unveil 0.8s cubic-bezier(0.2, 0.8, 0.2, 1) both;
   }
 
   .hero-product-label {

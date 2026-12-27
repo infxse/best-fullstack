@@ -57,6 +57,22 @@ The button in the navbar sets `data-theme` on `<html>`, which switches `color-sc
 
 Cards animate in one after another, creating a "wave" effect.
 
+### Scroll-Driven Entrances
+```css
+@supports (animation-timeline: view()) {
+  .animate-fade-in-up {
+    animation: fadeInUp linear both;
+    animation-timeline: view();
+    animation-range: entry 0% entry 40%;
+  }
+}
+```
+
+The scroll position drives the animation, so no JavaScript is needed. Other browsers keep the version with delays.
+
+### Animations With a Start and a Target
+The product image that flies to the cart needs measured positions, so it uses `element.animate()` in `web/src/scripts/motion.ts`. All motion is off with `prefers-reduced-motion`.
+
 ### Hover Feedback
 ```css
 .product-card-link:hover .product-card-name {

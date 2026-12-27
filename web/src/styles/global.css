@@ -185,6 +185,25 @@ button {
   opacity: 0;
 }
 
+/* Where supported, elements appear as they scroll into view instead of all at page load. */
+@supports (animation-timeline: view()) {
+  .animate-fade-in-up {
+    animation: fadeInUp linear both;
+    animation-timeline: view();
+    animation-range: entry 0% entry 40%;
+  }
+}
+
+/* A color block or photo that rolls up like a shutter. */
+@keyframes unveil {
+  from {
+    clip-path: inset(100% 0 0 0);
+  }
+  to {
+    clip-path: inset(0);
+  }
+}
+
 .stagger-1 {
   animation-delay: 40ms;
 }
@@ -217,7 +236,12 @@ button {
   font-size: 0.95rem;
   transition:
     background var(--transition-fast),
-    border-color var(--transition-fast);
+    border-color var(--transition-fast),
+    scale var(--transition-fast);
+}
+
+.btn:active {
+  scale: 0.97;
 }
 
 .btn-primary {
@@ -347,6 +371,14 @@ button {
   object-fit: cover;
 }
 
+.product-card-image :is(img, svg.product-svg) {
+  transition: scale 0.5s cubic-bezier(0.2, 0.8, 0.2, 1);
+}
+
+.product-card-link:hover .product-card-image :is(img, svg.product-svg) {
+  scale: 1.05;
+}
+
 .product-card-body {
   padding: 0.9rem 0 0;
 }
@@ -459,5 +491,11 @@ button {
     animation-duration: 0.01ms !important;
     animation-delay: 0s !important;
     transition-duration: 0.01ms !important;
+  }
+
+  .animate-fade-in-up,
+  .animate-fade-in {
+    animation: none !important;
+    opacity: 1;
   }
 }
