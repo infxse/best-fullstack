@@ -63,4 +63,28 @@ public class CatalogTests : IDisposable
         var result = await List(query);
         Assert.Equal((page, pageSize), (result.Page, result.PageSize));
     }
+
+    [Fact]
+    public async Task Filters_by_several_ids()
+    {
+        var page = await List("?ids=1,3,5");
+        Assert.Equal([1, 3, 5], page.Items.Select(p => p.Id).Order());
+    }
+
+    [Theory]
+    [InlineData("?ids=2,9999", 1)]
+    [InlineData("?ids=9999", 0)]
+    [InlineData("?ids=abc,2,,x1", 1)]
+    [InlineData("?ids=abc", 0)]
+    [InlineData("?ids=", 6)]
+    [InlineData("", 6)]
+    public async Task Ignores_unknown_and_invalid_ids(string query, int expected) =>
+        Assert.Equal(expected, (await List(query)).TotalCount);
+
+    [Fact]
+    public async Task Uses_at_most_100_ids()
+    {
+        var ids = string.Join(',', Enumerable.Range(1000, 100).Append(1));
+        Assert.Equal(0, (await List($"?ids={ids}")).TotalCount);
+    }
 }

@@ -152,6 +152,7 @@ Creating, updating and deleting products and categories, and all `/api/images` e
 - `search` — full-text search in name/description
 - `tag` — filter by tag (new, bestseller, sale, trending, premium)
 - `sort` — price-asc, price-desc, rating, newest, popular
+- `ids` — comma-separated product ids, at most 100 (non-numbers are ignored)
 - `minPrice` / `maxPrice` — price range
 - `page` / `pageSize` — pagination
 

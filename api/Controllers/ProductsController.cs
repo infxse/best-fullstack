@@ -19,6 +19,7 @@ public class ProductsController : ControllerBase
         [FromQuery] string? category,
         [FromQuery] string? search,
         [FromQuery] string? tag,
+        [FromQuery] string? ids,
         [FromQuery] string? sort,
         [FromQuery] decimal? minPrice,
         [FromQuery] decimal? maxPrice,
@@ -43,6 +44,17 @@ public class ProductsController : ControllerBase
 
         if (!string.IsNullOrEmpty(tag))
             query = query.Where(p => ("," + p.Tags.Replace(" ", "") + ",").Contains("," + tag.Replace(" ", "") + ","));
+
+        if (!string.IsNullOrEmpty(ids))
+        {
+            var idList = ids.Split(',')
+                .Select(v => int.TryParse(v, out var id) ? id : (int?)null)
+                .OfType<int>()
+                .Distinct()
+                .Take(100)
+                .ToList();
+            query = query.Where(p => idList.Contains(p.Id));
+        }
 
         if (minPrice.HasValue)
             query = query.Where(p => p.Price >= minPrice.Value);
