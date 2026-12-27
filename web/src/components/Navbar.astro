@@ -130,9 +130,8 @@ const firstChar = shop.name.charAt(0);
     position: sticky;
     top: 0;
     z-index: 100;
-    background: rgba(10, 10, 15, 0.8);
-    backdrop-filter: blur(20px) saturate(1.8);
-    border-bottom: 1px solid rgba(42, 42, 58, 0.5);
+    background: var(--bg-primary);
+    border-bottom: 1px solid var(--border);
   }
 
   .nav-container {
@@ -146,9 +145,9 @@ const firstChar = shop.name.charAt(0);
     display: flex;
     align-items: center;
     gap: 0.5rem;
-    font-weight: 800;
-    font-size: 1.3rem;
-    letter-spacing: 0.05em;
+    font-family: var(--font-heading);
+    font-weight: 700;
+    font-size: 1.4rem;
   }
 
   .logo-mark {
@@ -157,17 +156,11 @@ const firstChar = shop.name.charAt(0);
     justify-content: center;
     width: 36px;
     height: 36px;
-    background: var(--gradient-primary);
+    background: var(--accent);
+    color: var(--on-accent);
     border-radius: var(--radius-sm);
     font-size: 1.1rem;
-    font-weight: 900;
-  }
-
-  .logo-text {
-    background: var(--gradient-primary);
-    -webkit-background-clip: text;
-    -webkit-text-fill-color: transparent;
-    background-clip: text;
+    font-weight: 700;
   }
 
   .nav-links {
@@ -176,7 +169,7 @@ const firstChar = shop.name.charAt(0);
   }
 
   .nav-link {
-    font-size: 0.9rem;
+    font-size: 1rem;
     font-weight: 500;
     color: var(--text-secondary);
     transition: color var(--transition-fast);
@@ -194,8 +187,7 @@ const firstChar = shop.name.charAt(0);
     left: 0;
     right: 0;
     height: 2px;
-    background: var(--gradient-primary);
-    border-radius: 1px;
+    background: currentColor;
     transform: scaleX(0);
     transition: transform var(--transition-normal);
   }
@@ -210,6 +202,7 @@ const firstChar = shop.name.charAt(0);
     gap: 0.5rem;
   }
 
+  .mobile-menu-toggle,
   .nav-search-toggle,
   .nav-cart,
   .nav-wishlist {
@@ -224,10 +217,11 @@ const firstChar = shop.name.charAt(0);
     color: var(--text-secondary);
   }
 
+  .mobile-menu-toggle:hover,
   .nav-search-toggle:hover,
   .nav-cart:hover,
   .nav-wishlist:hover {
-    background: rgba(255, 255, 255, 0.05);
+    background: var(--bg-card-hover);
     color: var(--text-primary);
   }
 
@@ -238,7 +232,7 @@ const firstChar = shop.name.charAt(0);
     min-width: 18px;
     height: 18px;
     background: var(--accent);
-    color: white;
+    color: var(--on-accent);
     font-size: 0.65rem;
     font-weight: 700;
     border-radius: 100px;
@@ -267,6 +261,10 @@ const firstChar = shop.name.charAt(0);
     border: 1px solid var(--border);
     border-radius: var(--radius-md);
     padding: 0.75rem 1rem;
+  }
+
+  .search-form:focus-within {
+    border-color: var(--text-primary);
   }
 
   .search-input {
@@ -316,7 +314,7 @@ const firstChar = shop.name.charAt(0);
   }
 
   .search-result-item:hover {
-    background: rgba(255, 255, 255, 0.03);
+    background: var(--bg-card-hover);
   }
 
   .search-result-thumb {
@@ -365,7 +363,7 @@ const firstChar = shop.name.charAt(0);
   .search-result-price {
     font-size: 0.9rem;
     font-weight: 600;
-    color: var(--accent);
+    color: var(--accent-text);
     white-space: nowrap;
   }
 
@@ -381,13 +379,13 @@ const firstChar = shop.name.charAt(0);
     padding: 0.75rem 1rem;
     text-align: center;
     font-size: 0.85rem;
-    color: var(--accent);
+    color: var(--accent-text);
     border-top: 1px solid var(--border);
     transition: background var(--transition-fast);
   }
 
   .search-view-all:hover {
-    background: rgba(255, 255, 255, 0.03);
+    background: var(--bg-card-hover);
   }
 
   .mobile-menu-toggle {
@@ -397,8 +395,7 @@ const firstChar = shop.name.charAt(0);
   .mobile-menu-backdrop {
     position: fixed;
     inset: 0;
-    background: rgba(0, 0, 0, 0.6);
-    backdrop-filter: blur(4px);
+    background: var(--backdrop);
     z-index: 998;
     animation: fadeIn 0.2s ease-out;
   }
@@ -441,7 +438,7 @@ const firstChar = shop.name.charAt(0);
   }
 
   .mobile-menu-link:hover {
-    background: rgba(255, 255, 255, 0.03);
+    background: var(--bg-card-hover);
     color: var(--text-primary);
   }
 
@@ -451,6 +448,16 @@ const firstChar = shop.name.charAt(0);
     }
     .mobile-menu-toggle {
       display: flex;
+    }
+  }
+
+  /* Both links are in the mobile menu as well. */
+  @media (max-width: 480px) {
+    .nav-wishlist {
+      display: none;
+    }
+    .nav-actions {
+      gap: 0.25rem;
     }
   }
 </style>

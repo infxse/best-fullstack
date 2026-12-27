@@ -27,15 +27,15 @@ export function productCardHtml(p: Product, options: { actions?: boolean } = {})
   return `
     <article class="product-card animate-fade-in-up">
       <a href="/products/${escapeHtml(p.slug)}" class="product-card-link">
-        <div class="product-card-image" style="aspect-ratio:4/3;overflow:hidden;background:var(--gradient-card);position:relative;">
-          <img src="${escapeHtml(p.imageUrl)}" alt="${escapeHtml(p.name)}" style="width:100%;height:100%;object-fit:cover;" data-hide-on-error>
+        <div class="product-card-image">
+          <img src="${escapeHtml(p.imageUrl)}" alt="${escapeHtml(p.name)}" data-hide-on-error>
           ${remove}
         </div>
-        <div style="padding:1rem 1.25rem 1.25rem;">
-          <span style="font-size:0.75rem;color:var(--accent-light);font-weight:500;text-transform:uppercase;letter-spacing:0.05em;">${escapeHtml(p.categoryName)}</span>
-          <h3 style="font-size:1rem;font-weight:600;margin:0.35rem 0 0.5rem;line-height:1.3;">${escapeHtml(p.name)}</h3>
-          <div style="display:flex;align-items:baseline;gap:0.5rem;">
-            <span class="price" style="font-size:1.1rem;">${formatPrice(p.price)}</span>
+        <div class="product-card-body">
+          <span class="product-card-category">${escapeHtml(p.categoryName)}</span>
+          <h3 class="product-card-name">${escapeHtml(p.name)}</h3>
+          <div class="product-card-price">
+            <span class="price">${formatPrice(p.price)}</span>
             ${compare}
           </div>
           ${add}

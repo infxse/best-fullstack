@@ -47,12 +47,12 @@ const year = new Date().getFullYear();
     background: var(--bg-secondary);
     border-top: 1px solid var(--border);
     padding: 4rem 0 2rem;
-    margin-top: 6rem;
+    margin-top: 4rem;
   }
 
   .footer-grid {
     display: grid;
-    grid-template-columns: 2fr 1fr 1fr 1fr;
+    grid-template-columns: 2fr 1fr 1fr;
     gap: 3rem;
     margin-bottom: 3rem;
   }
@@ -68,20 +68,15 @@ const year = new Date().getFullYear();
     display: flex;
     align-items: center;
     justify-content: center;
-    background: var(--gradient-primary);
+    background: var(--accent);
     border-radius: var(--radius-sm);
-    font-weight: 900;
-    color: white;
+    font-weight: 700;
+    color: var(--on-accent);
   }
 
   .footer-logo-text {
-    font-weight: 800;
+    font-weight: 700;
     font-size: 1.1rem;
-    letter-spacing: 0.05em;
-    background: var(--gradient-primary);
-    -webkit-background-clip: text;
-    -webkit-text-fill-color: transparent;
-    background-clip: text;
   }
 
   .footer-description {
@@ -98,10 +93,8 @@ const year = new Date().getFullYear();
   }
 
   .footer-col h4 {
-    font-size: 0.85rem;
+    font-size: 1.05rem;
     font-weight: 700;
-    text-transform: uppercase;
-    letter-spacing: 0.05em;
     color: var(--text-primary);
     margin-bottom: 0.5rem;
   }

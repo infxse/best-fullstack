@@ -7,16 +7,14 @@ import { shop } from '../lib/shop.config';
   <section class="about-page">
     <div class="container">
       <div class="about-hero animate-fade-in-up">
-        <h1 class="about-title">
-          About <span class="accent">{shop.name}</span>
-        </h1>
+        <h1 class="about-title">About {shop.name}</h1>
         <p class="about-subtitle">{shop.tagline}</p>
       </div>
 
       <div class="about-grid animate-fade-in-up stagger-1">
         <div class="about-card">
           <div class="about-icon">
-            <svg width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="var(--accent)" stroke-width="2">
+            <svg width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="var(--accent-text)" stroke-width="2">
               <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z" />
             </svg>
           </div>
@@ -29,7 +27,7 @@ import { shop } from '../lib/shop.config';
 
         <div class="about-card">
           <div class="about-icon">
-            <svg width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="var(--accent)" stroke-width="2">
+            <svg width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="var(--accent-text)" stroke-width="2">
               <path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2" />
               <circle cx="9" cy="7" r="4" />
               <path d="M23 21v-2a4 4 0 0 0-3-3.87" />
@@ -45,7 +43,7 @@ import { shop } from '../lib/shop.config';
 
         <div class="about-card">
           <div class="about-icon">
-            <svg width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="var(--accent)" stroke-width="2">
+            <svg width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="var(--accent-text)" stroke-width="2">
               <circle cx="12" cy="12" r="10" />
               <path d="M2 12h20" />
               <path d="M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z" />
@@ -105,16 +103,9 @@ import { shop } from '../lib/shop.config';
 
   .about-title {
     font-size: 3rem;
-    font-weight: 800;
+    font-weight: 700;
     letter-spacing: -0.03em;
     margin-bottom: 1rem;
-  }
-
-  .about-title .accent {
-    background: var(--gradient-primary);
-    -webkit-background-clip: text;
-    -webkit-text-fill-color: transparent;
-    background-clip: text;
   }
 
   .about-subtitle {
@@ -141,7 +132,6 @@ import { shop } from '../lib/shop.config';
 
   .about-card:hover {
     border-color: var(--border-hover);
-    transform: translateY(-4px);
     box-shadow: var(--shadow-lg);
   }
 
@@ -193,7 +183,7 @@ import { shop } from '../lib/shop.config';
     padding: 2.5rem;
     background: var(--bg-card);
     border: 1px solid var(--border);
-    border-radius: var(--radius-xl);
+    border-radius: var(--radius-lg);
   }
 
   .stat {
@@ -203,11 +193,7 @@ import { shop } from '../lib/shop.config';
   .stat-number {
     display: block;
     font-size: 2rem;
-    font-weight: 800;
-    background: var(--gradient-primary);
-    -webkit-background-clip: text;
-    -webkit-text-fill-color: transparent;
-    background-clip: text;
+    font-weight: 700;
   }
 
   .stat-label {

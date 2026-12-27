@@ -47,6 +47,11 @@ The project uses arbitrary font sizes. Create a consistent type scale:
 Create a skeleton screen component:
 
 ```css
+@keyframes shimmer {
+  0% { background-position: -200% 0; }
+  100% { background-position: 200% 0; }
+}
+
 .skeleton {
   background: linear-gradient(
     90deg,
