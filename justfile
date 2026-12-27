@@ -1,5 +1,7 @@
 set shell := ["bash", "-cu"]
 
+default: help
+
 # Start everything
 dev: dev-api dev-web
 
@@ -59,3 +61,23 @@ clean:
     cd api && dotnet clean
     cd web && rm -rf dist .astro node_modules
     rm -f api/shop.db
+
+# Allow `just h` as a shortcut (since `?` is not allowed in recipe/alias names)
+alias h := help
+
+# Show available commands
+help:
+    @printf "{{BOLD}}Available commands:{{NORMAL}}\n"
+    @printf "  {{GREEN}}%-12s{{NORMAL}} {{YELLOW}}%s{{NORMAL}}\n" "dev" "Start API and web servers"
+    @printf "  {{GREEN}}%-12s{{NORMAL}} {{YELLOW}}%s{{NORMAL}}\n" "dev-api" "Start API server on port 5000"
+    @printf "  {{GREEN}}%-12s{{NORMAL}} {{YELLOW}}%s{{NORMAL}}\n" "dev-web" "Start Astro dev server"
+    @printf "  {{GREEN}}%-12s{{NORMAL}} {{YELLOW}}%s{{NORMAL}}\n" "test" "Run all tests"
+    @printf "  {{GREEN}}%-12s{{NORMAL}} {{YELLOW}}%s{{NORMAL}}\n" "check" "Run all quality checks and tests"
+    @printf "  {{GREEN}}%-12s{{NORMAL}} {{YELLOW}}%s{{NORMAL}}\n" "check-api" "Run API quality checks and tests"
+    @printf "  {{GREEN}}%-12s{{NORMAL}} {{YELLOW}}%s{{NORMAL}}\n" "check-web" "Run web quality checks and tests"
+    @printf "  {{GREEN}}%-12s{{NORMAL}} {{YELLOW}}%s{{NORMAL}}\n" "check-e2e" "Run end-to-end browser tests"
+    @printf "  {{GREEN}}%-12s{{NORMAL}} {{YELLOW}}%s{{NORMAL}}\n" "format" "Fix formatting issues"
+    @printf "  {{GREEN}}%-12s{{NORMAL}} {{YELLOW}}%s{{NORMAL}}\n" "build-api" "Build API project"
+    @printf "  {{GREEN}}%-12s{{NORMAL}} {{YELLOW}}%s{{NORMAL}}\n" "build-web" "Build web project"
+    @printf "  {{GREEN}}%-12s{{NORMAL}} {{YELLOW}}%s{{NORMAL}}\n" "install" "Install all dependencies"
+    @printf "  {{GREEN}}%-12s{{NORMAL}} {{YELLOW}}%s{{NORMAL}}\n" "clean" "Clean build artifacts"
