@@ -1,6 +1,7 @@
 name: AI author
 
-# Stage 1 of #24: an agent implements an `ai-ticket` issue and opens a PR, a human reviews and merges.
+# Stage 1 of #24: an agent implements an `ai-ticket` issue and pushes a branch. That starts CI, and CI starts
+# ai-reviewer.yml, which opens the PR once the review has approved the branch.
 on:
   issues:
     types: [labeled]
@@ -109,15 +110,14 @@ jobs:
         with:
           name: changes
           path: ${{ runner.temp }}/changes
-      - name: Open the pull request
+      - name: Push the branch
         env:
           GH_TOKEN: ${{ steps.app.outputs.token }}
           SLUG: ${{ steps.app.outputs.app-slug }}
           ISSUE: ${{ github.event.issue.number }}
         run: |
           gh api "repos/$GITHUB_REPOSITORY/issues/$ISSUE" > now.json
-          # Prints "fix: title" or "feat: title", or stops the run.
-          subject=$(node -e '
+          node -e '
             const read = (file) => JSON.parse(require("fs").readFileSync(file, "utf8"));
             const now = read("now.json");
             const then = read(process.env.GITHUB_EVENT_PATH).issue;
@@ -125,8 +125,7 @@ jobs:
             const stop = (why) => { console.error("::error::" + why); process.exit(1); };
             if (!has("ai-ticket")) stop("The ai-ticket label was removed.");
             if (now.title !== then.title || now.body !== then.body) stop("The issue was edited after labelling. Add the label again.");
-            console.log((has("bug") ? "fix: " : "feat: ") + now.title);
-          ')
+          '
           rm now.json
 
           git config user.name "$SLUG[bot]"
@@ -140,6 +139,3 @@ jobs:
             git commit --amend --reset-author -m "$message"
           done
           git push origin "ai/issue-$ISSUE"
-          gh pr create --base "${{ github.event.repository.default_branch }}" --head "ai/issue-$ISSUE" \
-            --title "$subject" --body "- Closes #$ISSUE
-          - Written by the author agent, needs a human review (#24)"

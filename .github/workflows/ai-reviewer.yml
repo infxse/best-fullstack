@@ -1,7 +1,8 @@
 name: AI reviewer
 
-# Stage 2 of #24: when CI is done, an agent reviews the author agent's PR. Problems are fixed up to 3 times.
-# A human always merges. Pushed fixes start CI again, and CI starts this workflow again.
+# Stage 2 of #24: when CI is done, an agent reviews the author agent's branch. Problems are fixed up to 3 times.
+# Pushed fixes start CI again, and CI starts this workflow again. Only an approved branch gets a PR.
+# A human always merges.
 on:
   workflow_run:
     workflows: [CI]
@@ -23,41 +24,41 @@ jobs:
   check:
     if: >-
       vars.AI_ENABLED == 'true' &&
-      github.event.workflow_run.event == 'pull_request' &&
+      github.event.workflow_run.event == 'push' &&
       github.event.workflow_run.head_repository.full_name == github.repository &&
       startsWith(github.event.workflow_run.head_branch, 'ai/issue-') &&
-      contains(fromJSON('["success", "failure"]'), github.event.workflow_run.conclusion)
+      contains(fromJSON('["success", "failure", "timed_out"]'), github.event.workflow_run.conclusion)
     runs-on: ubuntu-24.04
     timeout-minutes: 5
     permissions:
+      contents: read
       issues: read
-      pull-requests: read
     outputs:
       go: ${{ steps.check.outputs.go }}
-      pr: ${{ steps.check.outputs.pr }}
       issue: ${{ steps.check.outputs.issue }}
       can_fix: ${{ steps.check.outputs.can_fix }}
     steps:
-      - name: Check the pull request
+      - name: Check the branch
         id: check
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
           GH_REPO: ${{ github.repository }}
         run: |
           stop() { echo "Nothing to do: $1" >> "$GITHUB_STEP_SUMMARY"; exit 0; }
-          pr=$(gh pr list --head "$BRANCH" --state open --json number,headRefOid,author \
-            --jq '.[] | select(.author.login == "app/" + env.APP and .headRefOid == env.SHA) | .number')
-          [ -n "$pr" ] || stop "no open pull request of the author agent has this commit as its latest."
+          head=$(gh api "repos/$GH_REPO/git/ref/heads/$BRANCH" --jq .object.sha) || true
+          [ "$head" = "$SHA" ] || stop "this commit is not the latest of the branch."
           issue=${BRANCH#ai/issue-}
           [[ "$issue" =~ ^[0-9]+$ ]] || stop "the branch name has no issue number."
           allowed=$(gh api "repos/$GH_REPO/issues/$issue" \
             --jq '.user.login == env.GITHUB_REPOSITORY_OWNER and any(.labels[]; .name == "ai-ticket")')
           [ "$allowed" = true ] || stop "the issue has no ai-ticket label or is not from the owner."
-          fixes=$(gh api --paginate "repos/$GH_REPO/issues/$pr/comments" \
-            --jq '.[] | select(.user.login == env.APP + "[bot]" and (.body | contains("<!-- ai-fix -->"))) | .id' | wc -l)
+          # Count the fixes since we last asked a human, so a manual re-run gets 3 new ones.
+          fixes=$(gh api --paginate "repos/$GH_REPO/issues/$issue/comments" \
+            --jq '.[] | select(.user.login == "github-actions[bot]") | .body
+              | if endswith("<!-- ai-fix -->") then "fix" elif endswith("<!-- ai-stop -->") then "stop" else empty end' \
+            | awk '/stop/ { n = 0 } /fix/ { n++ } END { print n + 0 }')
           {
             echo "go=true"
-            echo "pr=$pr"
             echo "issue=$issue"
             echo "can_fix=$([ "$fixes" -lt 3 ] && echo true || echo false)"
           } >> "$GITHUB_OUTPUT"
@@ -123,7 +124,7 @@ jobs:
     if: >-
       !cancelled() &&
       needs.check.outputs.go == 'true' && needs.check.outputs.can_fix == 'true' &&
-      (github.event.workflow_run.conclusion == 'failure' || needs.review.outputs.approved == 'false')
+      (github.event.workflow_run.conclusion != 'success' || needs.review.outputs.approved == 'false')
     runs-on: ubuntu-24.04
     timeout-minutes: 30
     permissions:
@@ -148,7 +149,7 @@ jobs:
         working-directory: web
         continue-on-error: true
       - run: npx playwright install --with-deps chromium
-        if: github.event.workflow_run.conclusion == 'failure'
+        if: github.event.workflow_run.conclusion != 'success'
         working-directory: web
         continue-on-error: true
 
@@ -160,7 +161,7 @@ jobs:
           FINDINGS: ${{ needs.review.outputs.findings }}
         run: |
           gh api "repos/$GITHUB_REPOSITORY/issues/$ISSUE" --jq '"# " + .title + "\n\n" + (.body // "")' > ticket.md
-          if [ "$CI_RESULT" = failure ]; then
+          if [ "$CI_RESULT" != success ]; then
             gh run view "$RUN_ID" -R "$GITHUB_REPOSITORY" --log-failed | tail -n 300 > problems.md
           else
             printf '%s\n' "$FINDINGS" > problems.md
@@ -205,7 +206,8 @@ jobs:
     if: '!cancelled() && needs.check.outputs.go == ''true'''
     runs-on: ubuntu-24.04
     timeout-minutes: 10
-    permissions: {}
+    permissions:
+      issues: write
     steps:
       - uses: actions/create-github-app-token@acaece7d8da19e4b5d04e168913c70a76932682e # v3
         id: app
@@ -221,10 +223,13 @@ jobs:
         with:
           name: changes
           path: ${{ runner.temp }}/changes
-      - name: Push the fixes and comment
+      - name: Open the pull request, or push the fixes, or ask a human
         env:
           GH_TOKEN: ${{ steps.app.outputs.token }}
-          PR: ${{ needs.check.outputs.pr }}
+          # The app may only read issues, so comments on the issue come from github-actions[bot].
+          ISSUE_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          ISSUE: ${{ needs.check.outputs.issue }}
+          BASE: ${{ github.event.repository.default_branch }}
           CAN_FIX: ${{ needs.check.outputs.can_fix }}
           APPROVED: ${{ needs.review.outputs.approved }}
           FINDINGS: ${{ needs.review.outputs.findings }}
@@ -232,7 +237,8 @@ jobs:
           CI_URL: ${{ github.event.workflow_run.html_url }}
           RUN_URL: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
         run: |
-          comment() { gh api "repos/$GITHUB_REPOSITORY/issues/$PR/comments" -f body="$1" --silent; }
+          issue="repos/$GITHUB_REPOSITORY/issues/$ISSUE"
+          comment() { GH_TOKEN="$ISSUE_TOKEN" gh api "$issue/comments" -f body="$1" --silent; }
           # Keep only the first line of each message, and commit as the app: the patches could name any author.
           apply() {
             for patch in "$RUNNER_TEMP"/changes/*.patch; do
@@ -244,11 +250,18 @@ jobs:
           }
 
           if [ "$APPROVED" = true ]; then
-            comment "**AI review: ready for you to merge.** CI passed and nothing must be fixed."$'\n\n'"$FINDINGS"
+            pr=$(gh pr list --head "$BRANCH" --state open --json number --jq '.[0].number // empty')
+            if [ -z "$pr" ]; then
+              title=$(gh api "$issue" --jq 'if .title | test("^(feat|fix|chore|docs|refactor|ci): ") then .title
+                elif any(.labels[]; .name == "bug") then "fix: " + .title else "feat: " + .title end')
+              pr=$(gh pr create --base "$BASE" --head "$BRANCH" --title "$title" --body "- Closes #$ISSUE
+          - Written by the author agent, needs a human review (#24)")
+            fi
+            gh pr comment "$pr" --body "**AI review: ready for you to merge.** CI passed and nothing must be fixed."$'\n\n'"$FINDINGS"
             exit 0
           fi
 
-          if [ "$CI_RESULT" = failure ]; then problem="[CI failed]($CI_URL)."
+          if [ "$CI_RESULT" != success ]; then problem="[CI failed]($CI_URL)."
           elif [ "$APPROVED" = false ]; then problem="The reviewer asks for changes:"$'\n\n'"$FINDINGS"
           else problem="The reviewer did not finish."
           fi
@@ -263,5 +276,8 @@ jobs:
             if [ "$CAN_FIX" = true ]; then reason="There is no automatic fix, see the [run]($RUN_URL)."
             else reason="I already tried 3 fixes."
             fi
-            comment "**AI review: needs you.** $problem"$'\n\n'"$reason"
+            people=$(gh api "$issue" --jq '[.assignees[].login] | if . == [] then [env.GITHUB_REPOSITORY_OWNER] else . end | map("@" + .) | join(" ")')
+            comment "**AI review: needs you.** $people $problem"$'\n\n'"$reason"$'\n\n'"[Open this run]($RUN_URL) and choose **Re-run all jobs** to try again with 3 new fixes, or push to \`$BRANCH\` yourself. <!-- ai-stop -->"
+            # A branch without a finished review must not look done.
+            exit 1
           fi
