@@ -1,6 +1,9 @@
+using System.Net;
+using Microsoft.AspNetCore.Builder;
 using Microsoft.AspNetCore.Hosting;
 using Microsoft.AspNetCore.Mvc.Testing;
 using Microsoft.Data.Sqlite;
+using Microsoft.Extensions.DependencyInjection;
 
 namespace api.Tests;
 
@@ -9,6 +12,9 @@ public class ShopFactory : WebApplicationFactory<Program>
 {
     public string Root { get; } = Directory.CreateTempSubdirectory("shop-").FullName;
     public string ImagesDir => Path.Combine(Root, "images", "products");
+
+    // TestServer sets no remote address; tests pick one with this header, loopback (a trusted proxy) by default.
+    public const string RemoteIpHeader = "X-Test-Remote-Ip";
 
     public const string AdminEmail = "admin@shop.test";
     public const string AdminPassword = "test-only-admin-password";
@@ -28,6 +34,22 @@ public class ShopFactory : WebApplicationFactory<Program>
         builder.UseSetting("Images:Directory", ImagesDir);
         builder.UseSetting("Admin:Email", AdminEmail);
         builder.UseSetting("Admin:Password", AdminPassword);
+        builder.ConfigureServices(services => services.AddTransient<IStartupFilter, RemoteIpStartupFilter>());
+    }
+
+    private sealed class RemoteIpStartupFilter : IStartupFilter
+    {
+        public Action<IApplicationBuilder> Configure(Action<IApplicationBuilder> next) => app =>
+        {
+            app.Use((context, nextMiddleware) =>
+            {
+                context.Connection.RemoteIpAddress = context.Request.Headers.TryGetValue(RemoteIpHeader, out var ip)
+                    ? IPAddress.Parse(ip.ToString())
+                    : IPAddress.Loopback;
+                return nextMiddleware(context);
+            });
+            next(app);
+        };
     }
 
     protected override void Dispose(bool disposing)
