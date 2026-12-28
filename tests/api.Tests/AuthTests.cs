@@ -61,6 +61,36 @@ public class AuthTests : IDisposable
         Assert.True(limited.Headers.Contains("Retry-After"));
     }
 
+    private Task<HttpResponseMessage> LoginFrom(string remoteIp, string forwardedFor, string email)
+    {
+        var request = new HttpRequestMessage(HttpMethod.Post, "/api/auth/login")
+        {
+            Content = JsonContent.Create(new { email, password = Password }),
+        };
+        request.Headers.Add(ShopFactory.RemoteIpHeader, remoteIp);
+        request.Headers.Add("X-Forwarded-For", forwardedFor);
+        return _client.SendAsync(request);
+    }
+
+    [Fact]
+    public async Task Clients_behind_a_trusted_proxy_have_their_own_login_limit()
+    {
+        for (var i = 0; i < 10; i++)
+            Assert.Equal(HttpStatusCode.Unauthorized, (await LoginFrom("127.0.0.1", "198.51.100.1", $"user{i}@shop.test")).StatusCode);
+        Assert.Equal(HttpStatusCode.TooManyRequests, (await LoginFrom("127.0.0.1", "198.51.100.1", "x@shop.test")).StatusCode);
+
+        Assert.Equal(HttpStatusCode.Unauthorized, (await LoginFrom("127.0.0.1", "198.51.100.2", "x@shop.test")).StatusCode);
+    }
+
+    [Fact]
+    public async Task Forwarded_for_from_an_untrusted_client_does_not_reset_the_login_limit()
+    {
+        for (var i = 0; i < 10; i++)
+            Assert.Equal(HttpStatusCode.Unauthorized, (await LoginFrom("203.0.113.9", $"198.51.100.{i}", $"user{i}@shop.test")).StatusCode);
+
+        Assert.Equal(HttpStatusCode.TooManyRequests, (await LoginFrom("203.0.113.9", "198.51.100.99", "x@shop.test")).StatusCode);
+    }
+
     [Fact]
     public async Task Session_cookie_is_locked_down()
     {

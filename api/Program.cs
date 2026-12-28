@@ -1,5 +1,6 @@
 using api.Data;
 using api.Services;
+using Microsoft.AspNetCore.HttpOverrides;
 using Microsoft.AspNetCore.Identity;
 using System.Threading.RateLimiting;
 using Microsoft.EntityFrameworkCore;
@@ -48,6 +49,10 @@ builder.Services.AddCors(options =>
     });
 });
 
+// Only the default known proxies (loopback) may set X-Forwarded-For; the lists are not cleared.
+builder.Services.Configure<ForwardedHeadersOptions>(options =>
+    options.ForwardedHeaders = ForwardedHeaders.XForwardedFor);
+
 // Caps login attempts per client IP, across all accounts; the lockout only counts per account.
 builder.Services.AddRateLimiter(options =>
 {
@@ -73,6 +78,7 @@ using (var scope = app.Services.CreateScope())
     await AdminSeed.RunAsync(scope.ServiceProvider, app.Configuration, app.Logger);
 }
 
+app.UseForwardedHeaders();
 app.UseCors();
 app.UseRateLimiter();
 app.UseAuthentication();
