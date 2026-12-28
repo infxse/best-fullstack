@@ -51,6 +51,17 @@ public class AuthTests : IDisposable
     }
 
     [Fact]
+    public async Task Login_is_rate_limited_per_client()
+    {
+        for (var i = 0; i < 10; i++)
+            Assert.Equal(HttpStatusCode.Unauthorized, (await Post("login", email: $"user{i}@shop.test")).StatusCode);
+
+        var limited = await Post("login", email: "other@shop.test");
+        Assert.Equal(HttpStatusCode.TooManyRequests, limited.StatusCode);
+        Assert.True(limited.Headers.Contains("Retry-After"));
+    }
+
+    [Fact]
     public async Task Session_cookie_is_locked_down()
     {
         var cookie = Assert.Single((await Post("register")).Headers.GetValues("Set-Cookie")).ToLowerInvariant();

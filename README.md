@@ -94,7 +94,7 @@ export Admin__Password="<at least 12 characters>"
 In PowerShell use `$env:Admin__Email = "..."`. The account is created on start if the address is unused.
 
 - Passwords are hashed with Argon2id; no RSA or other public-key signatures are involved.
-- The session is an HttpOnly, SameSite=Strict cookie. Five wrong passwords lock an account for 15 minutes.
+- The session is an HttpOnly, SameSite=Strict cookie. Five wrong passwords lock an account for 15 minutes. Login is also limited to 10 attempts per minute per client IP; further attempts get `429 Too Many Requests` with a `Retry-After` header.
 - Outside development the cookie is only sent over HTTPS.
 - **Upgrading an older checkout:** delete `api/shop.db` so the account tables get created. This removes its data.
 
