@@ -1,6 +1,7 @@
 # AI tickets
 
-Add the label `ai-ticket` to an issue and an agent opens a pull request for it. A second agent reviews it, and you merge.
+Add the label `ai-ticket` to an issue and an agent implements it on the branch `ai/issue-<number>`. A second agent reviews
+the branch. Once it approves, the pull request is opened, and you merge.
 This is stage 2 of #24. Issues without the label, and `learning` issues, are never touched.
 
 ## Setup (once)
@@ -19,23 +20,26 @@ This is stage 2 of #24. Issues without the label, and `learning` issues, are nev
 
 - Only the repository owner can start a run, and only on issues the owner wrote.
 - The agent gets the title and text as they were when you added the label. Comments are ignored.
-- Editing the issue or removing the label before the run ends means no PR is opened.
+- Editing the issue or removing the label before the run ends means no branch is pushed.
 - The pull request has one commit per logical change. If a message does not follow our commit format, or the agent
-  leaves changes uncommitted, the run fails and no PR is opened.
+  leaves changes uncommitted, the run fails and no branch is pushed.
 - Label one ticket at a time: GitHub keeps only one run waiting.
 
 ## Review
 
-When CI is done on a pull request of the author agent, `ai-reviewer.yml` starts:
+When CI is done on an `ai/issue-*` branch, `ai-reviewer.yml` starts:
 
 - CI failed, or the reviewer asks for changes: an agent pushes fixes, and CI and the review start again. At most 3 times.
-- Each round leaves one comment: **fixing**, **ready for you to merge** or **needs you**. It never approves or merges.
-- To review again, re-run CI on the pull request.
+- The reviewer approves: the pull request is opened, with a comment **ready for you to merge**. It never merges.
+- After 3 fixes, or when the review did not finish: the run fails, and a comment **needs you** on the issue mentions
+  the assignees, or the owner if there are none.
+- To try again, open the run linked in that comment and choose **Re-run all jobs**. That allows 3 new fixes.
+- Every later push to the branch is reviewed too, but GitHub does not block a merge before that review is done.
 
 ## Stop
 
 Set `AI_ENABLED` to `false`, and cancel a running job under Actions.
-Removing `ai-ticket` from the issue stops the review of its pull request.
+Removing `ai-ticket` from the issue stops the review of its branch.
 
 ## Limits to know
 
