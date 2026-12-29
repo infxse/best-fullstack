@@ -91,7 +91,8 @@ public record CreateProductRequest(
     [ImageUrl] string? ImageUrl,
     [StringLength(200)] string? Tags,
     bool IsFeatured,
-    int CategoryId
+    int CategoryId,
+    [Range(0, int.MaxValue)] int StockCount = 100
 );
 
 public record UpdateProductRequest(

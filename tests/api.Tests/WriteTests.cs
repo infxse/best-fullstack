@@ -31,6 +31,36 @@ public class WriteTests : IAsyncLifetime
     }
 
     [Fact]
+    public async Task Creates_products_with_a_stock_count_that_defaults_to_100()
+    {
+        var product = await (await _client.PostAsJsonAsync("/api/products", NewProduct("with-default")))
+            .Content.ReadFromJsonAsync<ProductDetailDto>();
+        Assert.Equal(100, product!.StockCount);
+
+        var custom = await (await _client.PostAsJsonAsync("/api/products",
+            new { name = "Few", description = "d", price = 5, categoryId = 1, stockCount = 7 }))
+            .Content.ReadFromJsonAsync<ProductDetailDto>();
+        Assert.Equal(7, custom!.StockCount);
+
+        Assert.Equal(HttpStatusCode.BadRequest, (await _client.PostAsJsonAsync("/api/products",
+            new { name = "Neg", description = "d", price = 5, categoryId = 1, stockCount = -1 })).StatusCode);
+    }
+
+    [Fact]
+    public async Task A_compare_at_price_of_zero_removes_the_sale_price_and_null_keeps_it()
+    {
+        (await _client.PutAsJsonAsync("/api/products/sample-product-two", new { name = "Renamed", compareAtPrice = (decimal?)null }))
+            .EnsureSuccessStatusCode();
+        var kept = await _client.GetFromJsonAsync<ProductDetailDto>("/api/products/sample-product-two");
+        Assert.Equal(59.99m, kept!.CompareAtPrice);
+
+        (await _client.PutAsJsonAsync("/api/products/sample-product-two", new { compareAtPrice = 0 }))
+            .EnsureSuccessStatusCode();
+        var removed = await _client.GetFromJsonAsync<ProductDetailDto>("/api/products/sample-product-two");
+        Assert.Null(removed!.CompareAtPrice);
+    }
+
+    [Fact]
     public async Task Rejects_invalid_products() =>
         Assert.Equal(HttpStatusCode.BadRequest, (await _client.PostAsJsonAsync("/api/products",
             new { name = "", description = "d", price = -1, categoryId = 1 })).StatusCode);
