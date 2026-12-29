@@ -30,6 +30,20 @@ public class WriteTests : IAsyncLifetime
         Assert.Equal(expected, product!.Slug);
     }
 
+    [Theory]
+    [InlineData("/api/products")]
+    [InlineData("/api/categories")]
+    public async Task Creates_entries_with_umlauts_and_an_ascii_location(string url)
+    {
+        var response = await _client.PostAsJsonAsync(url,
+            new { name = "Müsli", description = "d", price = 5, categoryId = 1 });
+
+        Assert.Equal(HttpStatusCode.Created, response.StatusCode);
+        var location = response.Headers.Location!.OriginalString;
+        Assert.All(location, c => Assert.True(c < 128, $"Non-ASCII character in Location: {location}"));
+        Assert.Equal(HttpStatusCode.OK, (await _client.GetAsync(response.Headers.Location)).StatusCode);
+    }
+
     [Fact]
     public async Task Creates_products_with_a_stock_count_that_defaults_to_100()
     {
