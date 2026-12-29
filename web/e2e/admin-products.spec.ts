@@ -1,4 +1,5 @@
 import { expect, test, type Page } from '@playwright/test';
+import { formatPrice } from '../src/lib/shop.config.ts';
 
 // Scripts attach their listeners after load; wait for the network to settle before clicking.
 const open = (page: Page, path: string) => page.goto(path, { waitUntil: 'networkidle' });
@@ -21,14 +22,14 @@ test('an admin creates, edits and deletes a product', async ({ page }) => {
   await page.getByLabel('Price', { exact: true }).fill('20');
   await page.getByLabel('Compare-at price').fill('30');
   await page.getByRole('button', { name: 'Create product' }).click();
-  await expect(page.getByRole('row', { name })).toContainText('$20.00');
+  await expect(page.getByRole('row', { name })).toContainText(formatPrice(20));
 
   await page.getByRole('row', { name }).getByRole('link', { name: 'Edit' }).click();
   await expect(page.getByLabel('Compare-at price')).toHaveValue('30');
   await page.getByLabel('Price', { exact: true }).fill('25');
   await page.getByLabel('Compare-at price').fill('');
   await page.getByRole('button', { name: 'Save changes' }).click();
-  await expect(page.getByRole('row', { name })).toContainText('$25.00');
+  await expect(page.getByRole('row', { name })).toContainText(formatPrice(25));
 
   // The sale price is gone.
   await page.getByRole('row', { name }).getByRole('link', { name: 'Edit' }).click();
