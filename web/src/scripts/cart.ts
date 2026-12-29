@@ -4,7 +4,16 @@ import { toast } from './toast.ts';
 // The one place that talks to the cart API. Views listen for "cart:changed".
 export let cart: CartResponse = { cartId: '', items: [], total: 0, count: 0 };
 
-async function request(path: string, method = 'GET', body?: unknown): Promise<boolean> {
+// Requests run one after the other, so each one reads the cart id stored by the previous one.
+let queue: Promise<unknown> = Promise.resolve();
+
+function request(path: string, method = 'GET', body?: unknown): Promise<boolean> {
+  const result = queue.then(() => send(path, method, body));
+  queue = result;
+  return result;
+}
+
+async function send(path: string, method: string, body?: unknown): Promise<boolean> {
   const headers: Record<string, string> = { 'Content-Type': 'application/json' };
   const id = localStorage.getItem('cartId');
   if (id) headers['X-Cart-Id'] = id;

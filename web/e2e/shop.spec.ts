@@ -19,6 +19,25 @@ test('an added product is in the cart', async ({ page }) => {
   await expect(page.locator('.cart-product-name')).toHaveText('Sample Product Two');
 });
 
+test('two products added quickly by a new visitor are both in the cart', async ({ page }) => {
+  await open(page, '/products');
+  const buttons = page.locator('[data-action="add-to-cart"]');
+  expect(await buttons.count()).toBeGreaterThan(1);
+  let first = true;
+  await page.route('**/api/cart', async (route) => {
+    if (route.request().method() === 'POST' && first) {
+      first = false;
+      await new Promise((resolve) => setTimeout(resolve, 1000));
+    }
+    await route.continue();
+  });
+  await buttons.nth(0).click();
+  await buttons.nth(1).click();
+  await expect(page.locator('#cart-badge')).toHaveText('2');
+  await open(page, '/cart');
+  await expect(page.locator('.cart-product-name')).toHaveCount(2);
+});
+
 test('register, log out and log in again', async ({ page }) => {
   const email = `e2e-${Date.now()}@shop.test`;
   const password = 'a long test password';
