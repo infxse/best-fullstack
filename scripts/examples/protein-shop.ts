@@ -1,5 +1,5 @@
 // Example config for a protein/supplement shop
-// Copy this content to web/src/lib/shop.config.ts
+// Applied by `node scripts/setup.mjs` as web/src/lib/shop.config.ts
 
 export const shop = {
   name: 'GAINZ',
@@ -7,6 +7,12 @@ export const shop = {
   description: 'Premium supplements and nutrition for athletes who demand the best.',
   badge: 'New Flavors Drop',
   currency: { code: 'USD', symbol: '$', locale: 'en-US' },
+
+  shipping: { freeFrom: 75, fee: 5.99 },
+
+  // Shown on the product, about and info pages
+  policies: { returnDays: 30, warrantyYears: 1 },
+
   nav: {
     links: [
       { label: 'Home', href: '/' },
@@ -30,9 +36,9 @@ export const shop = {
         title: 'Shop',
         links: [
           { label: 'All Products', href: '/products' },
-          { label: 'Protein', href: '/products?category=protein' },
-          { label: 'Pre-Workout', href: '/products?category=pre-workout' },
-          { label: 'Vitamins', href: '/products?category=vitamins' },
+          { label: 'New Flavors', href: '/products?tag=new' },
+          { label: 'Best Sellers', href: '/products?tag=bestseller' },
+          { label: 'Sale', href: '/products?tag=sale' },
         ],
       },
       {
@@ -40,6 +46,7 @@ export const shop = {
         links: [
           { label: 'About', href: '/about' },
           { label: 'Contact', href: '/contact' },
+          { label: 'Shipping and Returns', href: '/info' },
         ],
       },
     ],
@@ -50,6 +57,10 @@ export const shop = {
     categoryDir: '/images/categories/',
   },
 } as const;
+
+export function shippingFee(total: number): number {
+  return total >= shop.shipping.freeFrom ? 0 : shop.shipping.fee;
+}
 
 export function formatPrice(price: number): string {
   return new Intl.NumberFormat(shop.currency.locale, {
