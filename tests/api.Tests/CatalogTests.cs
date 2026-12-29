@@ -71,6 +71,13 @@ public class CatalogTests : IDisposable
         Assert.Equal([1, 3, 5], page.Items.Select(p => p.Id).Order());
     }
 
+    [Fact]
+    public async Task List_includes_stock_count()
+    {
+        var page = await List("?ids=1");
+        Assert.Equal(100, page.Items.Single().StockCount);
+    }
+
     [Theory]
     [InlineData("?ids=2,9999", 1)]
     [InlineData("?ids=9999", 0)]
