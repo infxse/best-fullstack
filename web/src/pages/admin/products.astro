@@ -1,7 +1,7 @@
 ---
 export const prerender = false;
 import Layout from '../../layouts/Layout.astro';
-import { shop } from '../../lib/shop.config';
+import { formatPrice, shop } from '../../lib/shop.config';
 import {
   ApiError,
   fetchApi,
@@ -85,7 +85,7 @@ const pageLink = (n: number) => `/admin/products?page=${n}&pageSize=${pageSize}`
             <tr>
               <td>{p.name}</td>
               <td>{p.categoryName}</td>
-              <td>${p.price.toFixed(2)}</td>
+              <td>{formatPrice(p.price)}</td>
               <td>{p.inStock ? 'In stock' : 'Out of stock'}</td>
               <td class="row-actions">
                 <a
