@@ -55,6 +55,7 @@ Or manage everything at runtime via the API — no code changes needed.
 - Full product CRUD (create, update, delete via API)
 - Full category CRUD
 - Image management: upload files, set URLs, or drop into folder
+- Admin product manager at `/admin/products` (create, edit, delete)
 - Admin image dashboard at `/admin/images`
 - Cart with session-based persistence
 
