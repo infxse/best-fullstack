@@ -127,4 +127,18 @@ public class WriteTests : IAsyncLifetime
         (await _client.DeleteAsync("/api/images/products/1")).EnsureSuccessStatusCode();
         Assert.Empty(Directory.GetFiles(_shop.ImagesDir));
     }
+
+    [Fact]
+    public async Task Removing_an_image_keeps_the_file_of_another_product()
+    {
+        await Upload("image/jpeg");
+        (await _client.PutAsJsonAsync("/api/images/products/2/url", new { imageUrl = "/images/products/sample-product-one.jpg" }))
+            .EnsureSuccessStatusCode();
+        (await _client.DeleteAsync("/api/images/products/2")).EnsureSuccessStatusCode();
+
+        Assert.True(File.Exists(Path.Combine(_shop.ImagesDir, "sample-product-one.jpg")));
+        var products = await _client.GetFromJsonAsync<System.Text.Json.JsonElement>("/api/images/products");
+        var first = products.EnumerateArray().Single(p => p.GetProperty("id").GetInt32() == 1);
+        Assert.Equal("/images/products/sample-product-one.jpg", first.GetProperty("imageUrl").GetString());
+    }
 }

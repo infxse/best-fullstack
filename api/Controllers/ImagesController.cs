@@ -79,13 +79,6 @@ public class ImagesController : ControllerBase
         var product = await _db.Products.FindAsync(productId);
         if (product is null) return NotFound();
 
-        if (product.ImageUrl.StartsWith("/images/products/"))
-        {
-            var filePath = Path.Combine(_imagesDir, Path.GetFileName(product.ImageUrl));
-            if (System.IO.File.Exists(filePath))
-                System.IO.File.Delete(filePath);
-        }
-
         // The reset URL below must not bring back an older upload.
         DeleteImages(product.Slug);
 
