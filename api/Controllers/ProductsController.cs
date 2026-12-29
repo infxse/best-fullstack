@@ -135,6 +135,7 @@ public class ProductsController : ControllerBase
             Tags = request.Tags ?? "",
             IsFeatured = request.IsFeatured,
             CategoryId = request.CategoryId,
+            StockCount = request.StockCount,
             CreatedAt = DateTime.UtcNow,
         };
 
@@ -155,7 +156,9 @@ public class ProductsController : ControllerBase
         if (request.Name is not null) product.Name = request.Name;
         if (request.Description is not null) product.Description = request.Description;
         if (request.Price.HasValue) product.Price = request.Price.Value;
-        if (request.CompareAtPrice.HasValue) product.CompareAtPrice = request.CompareAtPrice.Value;
+        // 0 removes the sale price, null leaves it as it is.
+        if (request.CompareAtPrice.HasValue)
+            product.CompareAtPrice = request.CompareAtPrice.Value == 0 ? null : request.CompareAtPrice.Value;
         if (request.ImageUrl is not null) product.ImageUrl = request.ImageUrl;
         if (request.Tags is not null) product.Tags = request.Tags;
         if (request.IsFeatured.HasValue) product.IsFeatured = request.IsFeatured.Value;
