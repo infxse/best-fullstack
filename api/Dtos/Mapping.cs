@@ -9,7 +9,7 @@ public static class Mapping
     public static readonly Expression<Func<Product, ProductListDto>> ToListDto = p => new ProductListDto(
         p.Id, p.Name, p.Slug, p.Description,
         p.Price, p.CompareAtPrice, p.ImageUrl,
-        p.IsFeatured, p.InStock, p.Rating, p.ReviewCount,
+        p.IsFeatured, p.InStock, p.StockCount, p.Rating, p.ReviewCount,
         p.Category.Name, p.Category.Slug, p.Tags);
 
     public static readonly Expression<Func<Category, CategoryDto>> ToCategoryDto = c => new CategoryDto(

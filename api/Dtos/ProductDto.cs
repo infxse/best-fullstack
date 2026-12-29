@@ -13,6 +13,7 @@ public record ProductListDto(
     string ImageUrl,
     bool IsFeatured,
     bool InStock,
+    int StockCount,
     double Rating,
     int ReviewCount,
     string CategoryName,
