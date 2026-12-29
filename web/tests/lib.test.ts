@@ -29,6 +29,24 @@ test('quick view offers Add to Cart only for products in stock', () => {
   assert.equal(quickViewHtml({ ...product, inStock: true, stockCount: 0 } as never), soldOut);
 });
 
+test('product card offers Add to Cart only for products in stock', () => {
+  const product = {
+    id: 1,
+    name: 'Mug',
+    slug: 'mug',
+    imageUrl: '',
+    categoryName: 'Home',
+    price: 5,
+    compareAtPrice: null,
+  };
+  const inStock = productCardHtml({ ...product, inStock: true, stockCount: 3 } as never, { actions: true });
+  assert.ok(inStock.includes('data-action="add-to-cart"'));
+  const soldOut = productCardHtml({ ...product, inStock: false } as never, { actions: true });
+  assert.ok(!soldOut.includes('add-to-cart'));
+  assert.ok(soldOut.includes('disabled>Sold out</button>'));
+  assert.equal(productCardHtml({ ...product, inStock: true, stockCount: 0 } as never, { actions: true }), soldOut);
+});
+
 test('starsHtml draws five stars and fills the whole ones', () => {
   const filled = (html: string) => html.split('fill="currentColor"').length - 1;
   for (const [rating, count] of [
