@@ -1,5 +1,5 @@
 // Example config for a fashion/clothing shop
-// Copy this content to web/src/lib/shop.config.ts
+// Applied by `node scripts/setup.mjs` as web/src/lib/shop.config.ts
 
 export const shop = {
   name: 'ATELIER',
@@ -7,6 +7,12 @@ export const shop = {
   description: 'Curated fashion and accessories from independent designers worldwide.',
   badge: "Spring/Summer '27",
   currency: { code: 'GBP', symbol: '£', locale: 'en-GB' },
+
+  shipping: { freeFrom: 120, fee: 4.95 },
+
+  // Shown on the product, about and info pages
+  policies: { returnDays: 30, warrantyYears: 1 },
+
   nav: {
     links: [
       { label: 'Home', href: '/' },
@@ -29,9 +35,9 @@ export const shop = {
         title: 'Shop',
         links: [
           { label: 'All Products', href: '/products' },
-          { label: 'Women', href: '/products?category=women' },
-          { label: 'Men', href: '/products?category=men' },
-          { label: 'Accessories', href: '/products?category=accessories' },
+          { label: 'New In', href: '/products?tag=new' },
+          { label: 'Trending', href: '/products?tag=trending' },
+          { label: 'Sale', href: '/products?tag=sale' },
         ],
       },
       {
@@ -39,6 +45,7 @@ export const shop = {
         links: [
           { label: 'Our Story', href: '/about' },
           { label: 'Contact', href: '/contact' },
+          { label: 'Shipping and Returns', href: '/info' },
         ],
       },
     ],
@@ -49,6 +56,10 @@ export const shop = {
     categoryDir: '/images/categories/',
   },
 } as const;
+
+export function shippingFee(total: number): number {
+  return total >= shop.shipping.freeFrom ? 0 : shop.shipping.fee;
+}
 
 export function formatPrice(price: number): string {
   return new Intl.NumberFormat(shop.currency.locale, {

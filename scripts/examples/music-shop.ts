@@ -1,5 +1,5 @@
 // Example config for a music gear shop
-// Copy this content to web/src/lib/shop.config.ts
+// Applied by `node scripts/setup.mjs` as web/src/lib/shop.config.ts
 
 export const shop = {
   name: 'SOUNDHAUS',
@@ -7,6 +7,12 @@ export const shop = {
   description: 'Professional audio equipment, instruments, and accessories for musicians and producers.',
   badge: 'Winter Sale — Up to 40% Off',
   currency: { code: 'EUR', symbol: '€', locale: 'de-DE' },
+
+  shipping: { freeFrom: 149, fee: 7.99 },
+
+  // Shown on the product, about and info pages
+  policies: { returnDays: 30, warrantyYears: 2 },
+
   nav: {
     links: [
       { label: 'Home', href: '/' },
@@ -29,9 +35,9 @@ export const shop = {
         title: 'Shop',
         links: [
           { label: 'All Gear', href: '/products' },
-          { label: 'Headphones', href: '/products?category=headphones' },
-          { label: 'Speakers', href: '/products?category=speakers' },
-          { label: 'Instruments', href: '/products?category=instruments' },
+          { label: 'New Gear', href: '/products?tag=new' },
+          { label: 'Sale', href: '/products?tag=sale' },
+          { label: 'Premium', href: '/products?tag=premium' },
         ],
       },
       {
@@ -39,6 +45,7 @@ export const shop = {
         links: [
           { label: 'About', href: '/about' },
           { label: 'Contact', href: '/contact' },
+          { label: 'Shipping and Returns', href: '/info' },
         ],
       },
     ],
@@ -49,6 +56,10 @@ export const shop = {
     categoryDir: '/images/categories/',
   },
 } as const;
+
+export function shippingFee(total: number): number {
+  return total >= shop.shipping.freeFrom ? 0 : shop.shipping.fee;
+}
 
 export function formatPrice(price: number): string {
   return new Intl.NumberFormat(shop.currency.locale, {
