@@ -25,6 +25,17 @@ node scripts/setup.mjs
 rm api/shop.db
 ```
 
+The wizard first asks for a template, which replaces `web/src/lib/shop.config.ts`:
+
+| Choice | Template |
+|--------|----------|
+| 0 | Keep the current config (default) |
+| 1 | Protein shop (GAINZ) |
+| 2 | Music shop (SOUNDHAUS) |
+| 3 | Fashion shop (ATELIER) |
+
+It then asks for name, tagline, currency and more, using the values of the config as defaults. The templates are in `scripts/examples/`.
+
 Or manage everything at runtime via the API — no code changes needed.
 
 ## Tech Stack
