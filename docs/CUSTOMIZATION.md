@@ -144,10 +144,10 @@ currency: { code: "JPY", symbol: "¥", locale: "ja-JP" }
 
 ## Quick Start: Protein Shop Example
 
-1. Edit `shop.config.ts`: name → "GAINZ", colors → orange/yellow
+1. Run `node scripts/setup.mjs`, pick template `1` (protein) and press Enter for the rest
 2. Replace categories: Protein, Creatine, Pre-Workout, Vitamins, Snacks
 3. Replace products with your supplements
 4. Drop product photos into `web/public/images/products/`
 5. Delete `api/shop.db`, restart
 
-That's it — a fully branded protein shop in under 30 minutes.
+The templates live in `scripts/examples/` (protein, music, fashion). Picking one replaces `web/src/lib/shop.config.ts`.
