@@ -50,6 +50,33 @@ public class CartTests : IDisposable
         Assert.Equal(99, (await Read(await Add(99))).Count);
     }
 
+    private async Task SetStock(int stockCount)
+    {
+        var admin = await _shop.CreateAdminClientAsync();
+        (await admin.PutAsJsonAsync("/api/products/sample-product-one", new { stockCount })).EnsureSuccessStatusCode();
+    }
+
+    [Fact]
+    public async Task Caps_an_updated_quantity_at_the_stock()
+    {
+        await SetStock(2);
+        await Add(1);
+
+        var cart = await Read(await _client.PutAsJsonAsync("/api/cart/1", new { quantity = 50 }));
+        Assert.Equal(2, cart.Count);
+    }
+
+    [Fact]
+    public async Task Sold_out_product_can_be_removed_but_not_raised()
+    {
+        await Add(1);
+        await SetStock(0);
+
+        Assert.Equal(HttpStatusCode.BadRequest, (await _client.PutAsJsonAsync("/api/cart/1", new { quantity = 2 })).StatusCode);
+        var cart = await Read(await _client.PutAsJsonAsync("/api/cart/1", new { quantity = 0 }));
+        Assert.Empty(cart.Items);
+    }
+
     [Fact]
     public async Task Unknown_product_or_item_is_not_found()
     {

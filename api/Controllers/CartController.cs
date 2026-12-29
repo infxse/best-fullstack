@@ -33,10 +33,20 @@ public class CartController : ControllerBase
     }
 
     [HttpPut("{productId}")]
-    public ActionResult<Cart> UpdateQuantity(int productId, [FromBody] UpdateCartRequest request) =>
-        _carts.SetQuantity(CartId, productId, request.Quantity) is { } cart
-            ? cart
-            : NotFound(new { message = "Item not in cart" });
+    public async Task<ActionResult<Cart>> UpdateQuantity(int productId, [FromBody] UpdateCartRequest request)
+    {
+        var notInCart = NotFound(new { message = "Item not in cart" });
+        if (request.Quantity <= 0) return _carts.SetQuantity(CartId, productId, 0) is { } removed ? removed : notInCart;
+
+        if (!_carts.Get(CartId).Items.Any(i => i.ProductId == productId)) return notInCart;
+
+        // A sold-out or deleted product can only be removed.
+        var product = await _db.Products.FindAsync(productId);
+        if (product is null || !product.InStock || product.StockCount <= 0)
+            return BadRequest(new { message = "Product out of stock" });
+
+        return _carts.SetQuantity(CartId, productId, Math.Min(request.Quantity, product.StockCount))!;
+    }
 
     [HttpDelete("{productId}")]
     public ActionResult<Cart> RemoveFromCart(int productId) =>
