@@ -20,6 +20,8 @@ export default defineConfig({
         ASPNETCORE_ENVIRONMENT: 'Development',
         ASPNETCORE_URLS: 'http://localhost:5000',
         ConnectionStrings__Shop: `Data Source=${join(data, 'shop.db')}`,
+        Admin__Email: 'admin@shop.test',
+        Admin__Password: 'test-only-admin-password',
       },
     },
     { command: 'npm run dev', url: 'http://localhost:4321' },

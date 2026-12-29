@@ -19,6 +19,13 @@ try {
       <p class="section-subtitle">{user.email}</p>
       {user.isAdmin && (
         <p>
+          <a href="/admin/products" class="btn btn-secondary">
+            Manage products
+          </a>
+        </p>
+      )}
+      {user.isAdmin && (
+        <p>
           <a href="/admin/images" class="btn btn-secondary">
             Manage product images
           </a>
