@@ -57,7 +57,7 @@ public class CategoriesController : ControllerBase
         _db.Categories.Add(category);
         await _db.SaveChangesAsync();
 
-        return Created($"/api/categories/{category.Slug}",
+        return Created($"/api/categories/{Uri.EscapeDataString(category.Slug)}",
             new CategoryDto(category.Id, category.Name, category.Slug,
                 category.Description, category.Icon, 0));
     }

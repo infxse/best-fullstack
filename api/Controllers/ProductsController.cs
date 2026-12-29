@@ -142,7 +142,7 @@ public class ProductsController : ControllerBase
         await _db.SaveChangesAsync();
 
         product.Category = category;
-        return Created($"/api/products/{product.Slug}", product.ToDetailDto());
+        return Created($"/api/products/{Uri.EscapeDataString(product.Slug)}", product.ToDetailDto());
     }
 
     [Authorize(Roles = AdminSeed.Role)]
