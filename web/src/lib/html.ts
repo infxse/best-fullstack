@@ -21,9 +21,10 @@ export function productCardHtml(p: Product, options: { actions?: boolean } = {})
   const remove = options.actions
     ? `<button class="wishlist-remove" data-action="wishlist" data-id="${p.id}" aria-label="Remove from wishlist">&times;</button>`
     : '';
-  const add = options.actions
-    ? `<button class="btn btn-primary btn-sm" style="width:100%;margin-top:0.75rem;" data-action="add-to-cart" data-id="${p.id}">Add to Cart</button>`
-    : '';
+  const addButton = isSoldOut(p)
+    ? `<button class="btn btn-primary btn-sm" style="width:100%;margin-top:0.75rem;" disabled>Sold out</button>`
+    : `<button class="btn btn-primary btn-sm" style="width:100%;margin-top:0.75rem;" data-action="add-to-cart" data-id="${p.id}">Add to Cart</button>`;
+  const add = options.actions ? addButton : '';
   return `
     <article class="product-card animate-fade-in-up">
       <a href="/products/${escapeHtml(p.slug)}" class="product-card-link">
@@ -44,7 +45,7 @@ export function productCardHtml(p: Product, options: { actions?: boolean } = {})
     </article>`;
 }
 
-// The API refuses both. List results have no stock count.
+// The API refuses both.
 export function isSoldOut(p: Pick<Product, 'inStock' | 'stockCount'>): boolean {
   return !p.inStock || p.stockCount === 0;
 }
