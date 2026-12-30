@@ -11,13 +11,13 @@ import type { Product } from '../../lib/api';
 const { slug } = Astro.params;
 
 let product: Product;
-let relatedProducts: Product[] = [];
+let relatedProducts: Product[];
 
 try {
   product = await getProduct(slug!);
   const related = await getProducts({ category: product.categorySlug, pageSize: '4' });
   relatedProducts = related.items.filter((p) => p.slug !== slug).slice(0, 3);
-} catch (e) {
+} catch {
   return Astro.redirect('/products');
 }
 
@@ -274,7 +274,9 @@ const discount = product.compareAtPrice ? Math.round((1 - product.price / produc
         const recent: string[] = JSON.parse(localStorage.getItem('recentlyViewed') || '[]');
         const next = [slug, ...recent.filter((s) => s !== slug)].slice(0, 10);
         localStorage.setItem('recentlyViewed', JSON.stringify(next));
-      } catch {}
+      } catch {
+        // Storage can be blocked; the product is just not remembered.
+      }
     });
   </script>
 </Layout>

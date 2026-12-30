@@ -45,7 +45,9 @@ function toggleTheme() {
   crossFade(() => (root.dataset.theme = next));
   try {
     localStorage.setItem('theme', next);
-  } catch {} // Storage can be blocked; the theme then lasts until the next page.
+  } catch {
+    // Storage can be blocked; the theme then lasts until the next page.
+  }
 }
 
 async function share() {
