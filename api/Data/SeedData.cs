@@ -22,7 +22,7 @@ public static class SeedData
     public static void Seed(ModelBuilder modelBuilder)
     {
         // ── CATEGORIES ──────────────────────────────────
-        // Icon values map to SVG icons in CategoryCard.astro:
+        // Icon values map to SVG icons in web/src/lib/icons.ts:
         //   cpu, shirt, home, dumbbell, headphones, book, music,
         //   coffee, camera, heart, star, gift, truck, zap, leaf,
         //   utensils, monitor, smartphone, package
