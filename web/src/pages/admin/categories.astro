@@ -1,0 +1,258 @@
+---
+export const prerender = false;
+import '../../styles/admin.css';
+import AdminHeader from '../../components/AdminHeader.astro';
+import AdminRowActions from '../../components/AdminRowActions.astro';
+import Layout from '../../layouts/Layout.astro';
+import { ApiError, fetchApi, getCategories, type Category, type User } from '../../lib/api';
+import { iconMap } from '../../lib/icons';
+import { shop } from '../../lib/shop.config';
+
+// The category list is public, so the visitor is checked on its own.
+try {
+  const user = await fetchApi<User>('/auth/me', Astro.request.headers.get('cookie'));
+  if (!user.isAdmin) return new Response('Admins only', { status: 403 });
+} catch (e) {
+  if (e instanceof ApiError && e.status === 401) return Astro.redirect('/login');
+  // API not available
+}
+
+let categories: Category[] = [];
+try {
+  categories = await getCategories();
+} catch {
+  // API not available
+}
+
+const editSlug = Astro.url.searchParams.get('edit');
+const editing = categories.find((c) => c.slug === editSlug);
+const icon = editing?.icon ?? 'package';
+// The API accepts any icon name. Keep an unknown one selectable, so saving does not replace it.
+const icons = [...new Set([...Object.keys(iconMap), icon])];
+---
+
+<Layout title={`Categories — ${shop.name}`}>
+  <section class="admin-section">
+    <div class="container">
+      <AdminHeader title="Categories" summary={`${categories.length} in the shop`}>
+        <a href="/admin/categories#category-form" class:list={['btn', 'btn-secondary', 'admin-new', { editing }]}>
+          New category
+        </a>
+      </AdminHeader>
+
+      <div class="admin-panel">
+        <div class="admin-list">
+          <table class="admin-table">
+            <thead>
+              <tr>
+                <th scope="col">Category</th>
+                <th scope="col" class="wide">
+                  Description
+                </th>
+                <th scope="col" class="number">
+                  Products
+                </th>
+                <th scope="col">
+                  <span class="sr-only">Actions</span>
+                </th>
+              </tr>
+            </thead>
+            <tbody>
+              {categories.map((c) => (
+                <tr aria-current={c === editing ? 'true' : undefined}>
+                  <th scope="row">
+                    <div class="category">
+                      <svg class="glyph" viewBox="0 0 24 24" role="img" aria-label={c.icon}>
+                        <path d={iconMap[c.icon] || iconMap.cpu} />
+                      </svg>
+                      <div>
+                        {c.name}
+                        <span class="detail">{c.slug}</span>
+                      </div>
+                    </div>
+                  </th>
+                  <td class="wide description">{c.description}</td>
+                  <td class="number">{c.productCount}</td>
+                  <td>
+                    <AdminRowActions
+                      name={c.name}
+                      slug={c.slug}
+                      editHref={`/admin/categories?edit=${encodeURIComponent(c.slug)}#category-form`}
+                      deleteClass="delete-category-btn"
+                    />
+                  </td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+          {categories.length === 0 && <p class="admin-empty">No categories to show. Create one with the form.</p>}
+        </div>
+
+        <form id="category-form" class="admin-form" data-slug={editing?.slug}>
+          <div>
+            <h2>{editing ? `Edit ${editing.name}` : 'New category'}</h2>
+            {editing && <p class="hint">The slug {editing.slug} stays the same.</p>}
+            {editSlug && !editing && <p role="status">Category "{editSlug}" was not found.</p>}
+          </div>
+          <div class="field">
+            <label for="name">Name</label>
+            <input id="name" name="name" required maxlength="100" autocomplete="off" value={editing?.name ?? ''} />
+          </div>
+          <div class="field">
+            <label for="description">Description</label>
+            <textarea id="description" name="description" rows="3">{editing?.description ?? ''}</textarea>
+          </div>
+          <fieldset>
+            <legend>Icon</legend>
+            <div class="icons">
+              {icons.map((name) => (
+                <label class="icon" title={name}>
+                  <input type="radio" name="icon" value={name} checked={name === icon} aria-label={name} />
+                  <svg class="glyph" viewBox="0 0 24 24" aria-hidden="true">
+                    <path d={iconMap[name] || iconMap.cpu} />
+                  </svg>
+                </label>
+              ))}
+            </div>
+          </fieldset>
+          <p id="category-error" role="alert"></p>
+          <div class="buttons">
+            <button type="submit" class="btn btn-primary">
+              {editing ? 'Save changes' : 'Create category'}
+            </button>
+            {editing && (
+              <a href="/admin/categories" class="btn btn-secondary">
+                Cancel
+              </a>
+            )}
+          </div>
+        </form>
+      </div>
+    </div>
+  </section>
+
+  <script>
+    // The API answers { error } or a validation problem with { errors: { Field: [messages] } }.
+    async function errorText(res: Response | null) {
+      const body = await res?.json().catch(() => null);
+      if (body?.error) return String(body.error);
+      if (body?.errors) return Object.values<string[]>(body.errors).flat().join(' ');
+      return 'Something went wrong. Please check your input and try again.';
+    }
+
+    // Runs on every page after a page transition, so ids and classes must not match those of other admin pages.
+    document.addEventListener('astro:page-load', () => {
+      const form = document.getElementById('category-form') as HTMLFormElement | null;
+      if (!form) return;
+      const error = document.getElementById('category-error')!;
+      const submit = form.querySelector<HTMLButtonElement>('[type=submit]')!;
+
+      async function send(url: string, init: RequestInit) {
+        error.textContent = '';
+        submit.disabled = true;
+        const res = await fetch(url, init).catch(() => null);
+        if (res?.ok) return location.assign('/admin/categories');
+        error.textContent = await errorText(res);
+        // On a phone the form is far below the list.
+        error.scrollIntoView({ block: 'nearest' });
+        submit.disabled = false;
+      }
+
+      form.addEventListener('submit', (event) => {
+        event.preventDefault();
+        const slug = form.dataset.slug;
+        send(slug ? `/api/categories/${encodeURIComponent(slug)}` : '/api/categories', {
+          method: slug ? 'PUT' : 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify(Object.fromEntries(new FormData(form))),
+        });
+      });
+
+      document.querySelectorAll<HTMLButtonElement>('.delete-category-btn').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          if (!confirm(`Delete "${btn.dataset.name}"?`)) return;
+          send(`/api/categories/${encodeURIComponent(btn.dataset.slug!)}`, { method: 'DELETE' });
+        });
+      });
+    });
+  </script>
+</Layout>
+
+<style>
+  .glyph {
+    flex: none;
+    width: 22px;
+    height: 22px;
+    fill: none;
+    stroke: currentColor;
+    stroke-width: 1.5;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+  }
+
+  .category {
+    display: flex;
+    align-items: center;
+    gap: 0.9rem;
+  }
+
+  .description {
+    color: var(--text-secondary);
+    overflow-wrap: anywhere;
+  }
+
+  fieldset {
+    min-width: 0;
+    border: 0;
+  }
+
+  legend {
+    margin-bottom: 0.35rem;
+  }
+
+  .icons {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(42px, 1fr));
+    gap: 0.35rem;
+  }
+
+  .icon {
+    position: relative;
+    display: grid;
+    place-items: center;
+    height: 44px;
+    border-radius: var(--radius-sm);
+    color: var(--text-secondary);
+  }
+
+  .icon:hover {
+    background: var(--bg-card-hover);
+    color: var(--text-primary);
+  }
+
+  .icon:has(:checked) {
+    background: var(--accent);
+    color: var(--on-accent);
+  }
+
+  .icon:has(:focus-visible) {
+    outline: 2px solid var(--text-primary);
+    outline-offset: 2px;
+  }
+
+  .icon input {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    opacity: 0;
+    cursor: pointer;
+  }
+
+  @media (min-width: 961px) and (min-height: 780px) {
+    #category-form {
+      position: sticky;
+      top: 6rem;
+    }
+  }
+</style>

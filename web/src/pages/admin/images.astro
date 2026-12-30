@@ -1,5 +1,7 @@
 ---
 export const prerender = false;
+import '../../styles/admin.css';
+import AdminHeader from '../../components/AdminHeader.astro';
 import Layout from '../../layouts/Layout.astro';
 import { shop } from '../../lib/shop.config';
 import { ApiError, fetchApi } from '../../lib/api';
@@ -21,27 +23,13 @@ try {
   if (e instanceof ApiError && e.status === 403) return new Response('Admins only', { status: 403 });
   // API not available
 }
+const withImage = products.filter((p) => p.hasImage).length;
 ---
 
 <Layout title={`Image Manager — ${shop.name}`}>
   <section class="admin-section">
     <div class="container">
-      <div class="admin-header">
-        <div>
-          <h1 class="admin-title">Product Images</h1>
-          <p class="admin-subtitle">
-            {products.filter((p) => p.hasImage).length} of {products.length} products have images
-          </p>
-        </div>
-        <div class="admin-progress">
-          <div class="progress-bar">
-            <div
-              class="progress-fill"
-              style={`width: ${products.length ? (products.filter((p) => p.hasImage).length / products.length) * 100 : 0}%`}
-            ></div>
-          </div>
-        </div>
-      </div>
+      <AdminHeader title="Images" summary={`${withImage} of ${products.length} products have an image`} />
 
       <div class="image-grid">
         {products.map((product) => (
@@ -189,51 +177,9 @@ try {
 </Layout>
 
 <style>
-  .admin-section {
-    padding: 2rem 0 4rem;
-  }
-
-  .admin-header {
-    display: flex;
-    justify-content: space-between;
-    align-items: flex-end;
-    margin-bottom: 2.5rem;
-    gap: 2rem;
-  }
-
-  .admin-title {
-    font-size: 2rem;
-    font-weight: 700;
-    letter-spacing: -0.02em;
-    margin-bottom: 0.5rem;
-  }
-
-  .admin-subtitle {
-    color: var(--text-muted);
-  }
-
-  .admin-progress {
-    min-width: 200px;
-  }
-
-  .progress-bar {
-    height: 8px;
-    background: var(--bg-card);
-    border-radius: 100px;
-    overflow: hidden;
-    border: 1px solid var(--border);
-  }
-
-  .progress-fill {
-    height: 100%;
-    background: var(--accent);
-    border-radius: 100px;
-    transition: width 0.5s cubic-bezier(0.4, 0, 0.2, 1);
-  }
-
   .image-grid {
     display: grid;
-    grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+    grid-template-columns: repeat(auto-fill, minmax(min(100%, 280px), 1fr));
     gap: 1.25rem;
     margin-bottom: 3rem;
   }
@@ -356,6 +302,7 @@ try {
   }
 
   .admin-help code {
+    overflow-wrap: anywhere;
     background: var(--bg-secondary);
     padding: 0.1rem 0.4rem;
     border-radius: var(--radius-sm);

@@ -1,5 +1,8 @@
 ---
 export const prerender = false;
+import '../../styles/admin.css';
+import AdminHeader from '../../components/AdminHeader.astro';
+import AdminRowActions from '../../components/AdminRowActions.astro';
 import Layout from '../../layouts/Layout.astro';
 import { formatPrice, shop } from '../../lib/shop.config';
 import {
@@ -56,122 +59,160 @@ const pageLink = (n: number) => `/admin/products?page=${n}&pageSize=${pageSize}`
 <Layout title={`Products — ${shop.name}`}>
   <section class="admin-section">
     <div class="container">
-      <div class="admin-header">
-        <h1 class="admin-title">Products</h1>
-        <div class="header-links">
-          <a href="/admin/products" class="btn btn-secondary btn-sm">
-            New product
-          </a>
-          <a href="/admin/images" class="btn btn-secondary btn-sm">
-            Product images
-          </a>
+      <AdminHeader title="Products" summary={`${list.totalCount} in the shop`}>
+        <a href="/admin/products#product-form" class:list={['btn', 'btn-secondary', 'admin-new', { editing }]}>
+          New product
+        </a>
+      </AdminHeader>
+
+      <div class="admin-panel">
+        <div class="admin-list">
+          <table class="admin-table">
+            <thead>
+              <tr>
+                <th scope="col">Product</th>
+                <th scope="col" class="wide">
+                  Stock
+                </th>
+                <th scope="col" class="number">
+                  Price
+                </th>
+                <th scope="col">
+                  <span class="sr-only">Actions</span>
+                </th>
+              </tr>
+            </thead>
+            <tbody>
+              {list.items.map((p) => (
+                <tr aria-current={p.slug === editing?.slug ? 'true' : undefined}>
+                  <th scope="row">
+                    {p.name}
+                    <span class="detail">{p.categoryName}</span>
+                  </th>
+                  <td class="wide">{p.inStock ? 'In stock' : 'Out of stock'}</td>
+                  <td class="number">{formatPrice(p.price)}</td>
+                  <td>
+                    <AdminRowActions
+                      name={p.name}
+                      slug={p.slug}
+                      editHref={`/admin/products?edit=${encodeURIComponent(p.slug)}&page=${page}&pageSize=${pageSize}#product-form`}
+                      deleteClass="delete-btn"
+                    />
+                  </td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+          {list.items.length === 0 && <p class="admin-empty">No products to show. Create one with the form.</p>}
+
+          {list.totalPages > 1 && (
+            <nav class="pager" aria-label="Pages">
+              {page > 1 && <a href={pageLink(page - 1)}>Previous</a>}
+              <span>
+                Page {page} of {list.totalPages}
+              </span>
+              {page < list.totalPages && <a href={pageLink(page + 1)}>Next</a>}
+            </nav>
+          )}
         </div>
-      </div>
-
-      <table class="product-table">
-        <thead>
-          <tr>
-            <th>Name</th>
-            <th>Category</th>
-            <th>Price</th>
-            <th>Stock</th>
-            <th>
-              <span class="sr-only">Actions</span>
-            </th>
-          </tr>
-        </thead>
-        <tbody>
-          {list.items.map((p) => (
-            <tr>
-              <td>{p.name}</td>
-              <td>{p.categoryName}</td>
-              <td>{formatPrice(p.price)}</td>
-              <td>{p.inStock ? 'In stock' : 'Out of stock'}</td>
-              <td class="row-actions">
-                <a
-                  href={`/admin/products?edit=${encodeURIComponent(p.slug)}&page=${page}&pageSize=${pageSize}`}
-                  class="btn btn-ghost btn-sm"
-                >
-                  Edit
-                </a>
-                <button type="button" class="btn btn-ghost btn-sm delete-btn" data-slug={p.slug} data-name={p.name}>
-                  Delete
-                </button>
-              </td>
-            </tr>
-          ))}
-        </tbody>
-      </table>
-
-      {list.totalPages > 1 && (
-        <nav class="pager" aria-label="Pages">
-          {page > 1 && <a href={pageLink(page - 1)}>Previous</a>}
-          <span>
-            Page {page} of {list.totalPages}
-          </span>
-          {page < list.totalPages && <a href={pageLink(page + 1)}>Next</a>}
-        </nav>
-      )}
-
-      <h2 class="form-title">{editing ? `Edit ${editing.name}` : 'New product'}</h2>
-      {notFound && <p role="status">Product "{editSlug}" was not found.</p>}
-      <form id="product-form" data-slug={editing?.slug}>
-        <label for="name">Name</label>
-        <input id="name" name="name" required maxlength="200" value={editing?.name ?? ''} />
-        <label for="description">Description</label>
-        <textarea
-          id="description"
-          name="description"
-          required
-          maxlength="4000"
-          rows="4"
-        >{editing?.description ?? ''}</textarea>
-        <label for="price">Price</label>
-        <input
-          id="price"
-          name="price"
-          type="number"
-          required
-          min="0"
-          max="1000000"
-          step="0.01"
-          value={editing?.price ?? ''}
-        />
-        <label for="compareAtPrice">Compare-at price (empty or 0 for no sale price)</label>
-        <input
-          id="compareAtPrice"
-          name="compareAtPrice"
-          type="number"
-          min="0"
-          max="1000000"
-          step="0.01"
-          value={editing?.compareAtPrice ?? ''}
-        />
-        <label for="categoryId">Category</label>
-        <select id="categoryId" name="categoryId" required>
-          {categories.map((c) => (
-            <option value={c.id} selected={c.id === categoryId}>
-              {c.name}
-            </option>
-          ))}
-        </select>
-        <label for="tags">Tags (comma separated)</label>
-        <input id="tags" name="tags" maxlength="200" value={editing?.tags ?? ''} />
-        <label for="stockCount">Stock count</label>
-        <input id="stockCount" name="stockCount" type="number" min="0" step="1" value={editing?.stockCount ?? 100} />
-        <label class="check">
-          <input id="isFeatured" name="isFeatured" type="checkbox" checked={editing?.isFeatured} /> Featured
-        </label>
-        {editing && (
+        <form id="product-form" class="admin-form" data-slug={editing?.slug}>
+          <div>
+            <h2>{editing ? `Edit ${editing.name}` : 'New product'}</h2>
+            {notFound && <p role="status">Product "{editSlug}" was not found.</p>}
+          </div>
+          <div class="field">
+            <label for="name">Name</label>
+            <input id="name" name="name" required maxlength="200" autocomplete="off" value={editing?.name ?? ''} />
+          </div>
+          <div class="field">
+            <label for="description">Description</label>
+            <textarea
+              id="description"
+              name="description"
+              required
+              maxlength="4000"
+              rows="4"
+            >{editing?.description ?? ''}</textarea>
+          </div>
+          <div class="pair">
+            <div class="field">
+              <label for="price">Price</label>
+              <input
+                id="price"
+                name="price"
+                type="number"
+                required
+                min="0"
+                max="1000000"
+                step="0.01"
+                value={editing?.price ?? ''}
+              />
+            </div>
+            <div class="field">
+              <label for="compareAtPrice">Compare-at price</label>
+              <input
+                id="compareAtPrice"
+                name="compareAtPrice"
+                type="number"
+                min="0"
+                max="1000000"
+                step="0.01"
+                aria-describedby="compare-hint"
+                value={editing?.compareAtPrice ?? ''}
+              />
+            </div>
+          </div>
+          <p id="compare-hint" class="hint">
+            Leave the compare-at price empty if the product is not on sale.
+          </p>
+          <div class="pair">
+            <div class="field">
+              <label for="categoryId">Category</label>
+              <select id="categoryId" name="categoryId" required>
+                {categories.map((c) => (
+                  <option value={c.id} selected={c.id === categoryId}>
+                    {c.name}
+                  </option>
+                ))}
+              </select>
+            </div>
+            <div class="field">
+              <label for="stockCount">Stock count</label>
+              <input
+                id="stockCount"
+                name="stockCount"
+                type="number"
+                min="0"
+                step="1"
+                value={editing?.stockCount ?? 100}
+              />
+            </div>
+          </div>
+          <div class="field">
+            <label for="tags">Tags (comma separated)</label>
+            <input id="tags" name="tags" maxlength="200" value={editing?.tags ?? ''} />
+          </div>
           <label class="check">
-            <input id="inStock" name="inStock" type="checkbox" checked={editing.inStock} /> In stock
+            <input id="isFeatured" name="isFeatured" type="checkbox" checked={editing?.isFeatured} /> Featured
           </label>
-        )}
-        <p id="form-error" role="alert"></p>
-        <button type="submit" class="btn btn-primary btn-lg">
-          {editing ? 'Save changes' : 'Create product'}
-        </button>
-      </form>
+          {editing && (
+            <label class="check">
+              <input id="inStock" name="inStock" type="checkbox" checked={editing.inStock} /> In stock
+            </label>
+          )}
+          <p id="form-error" role="alert"></p>
+          <div class="buttons">
+            <button type="submit" class="btn btn-primary">
+              {editing ? 'Save changes' : 'Create product'}
+            </button>
+            {editing && (
+              <a href={pageLink(page)} class="btn btn-secondary">
+                Cancel
+              </a>
+            )}
+          </div>
+        </form>
+      </div>
     </div>
   </section>
 
@@ -188,6 +229,12 @@ const pageLink = (n: number) => `/admin/products?page=${n}&pageSize=${pageSize}`
       const form = document.getElementById('product-form') as HTMLFormElement | null;
       const error = document.getElementById('form-error')!;
       const field = (name: string) => form!.elements.namedItem(name) as HTMLInputElement;
+
+      async function showError(res: Response | null) {
+        error.textContent = await errorText(res);
+        // On a phone the form is far below the list.
+        error.scrollIntoView({ block: 'nearest' });
+      }
 
       form?.addEventListener('submit', async (event) => {
         event.preventDefault();
@@ -212,7 +259,7 @@ const pageLink = (n: number) => `/admin/products?page=${n}&pageSize=${pageSize}`
           body: JSON.stringify(body),
         }).catch(() => null);
         if (res?.ok) return location.assign('/admin/products');
-        error.textContent = await errorText(res);
+        await showError(res);
       });
 
       document.querySelectorAll<HTMLButtonElement>('.delete-btn').forEach((btn) => {
@@ -223,7 +270,7 @@ const pageLink = (n: number) => `/admin/products?page=${n}&pageSize=${pageSize}`
             method: 'DELETE',
           }).catch(() => null);
           if (res?.ok) location.reload();
-          else error.textContent = await errorText(res);
+          else await showError(res);
         });
       });
     });
@@ -231,88 +278,17 @@ const pageLink = (n: number) => `/admin/products?page=${n}&pageSize=${pageSize}`
 </Layout>
 
 <style>
-  .admin-section {
-    padding: 2rem 0 4rem;
-  }
-  .admin-header {
-    display: flex;
-    justify-content: space-between;
-    align-items: flex-end;
-    margin-bottom: 2rem;
-    gap: 2rem;
-  }
-  .admin-title {
-    font-size: 2rem;
-    font-weight: 700;
-    letter-spacing: -0.02em;
-  }
-  .header-links {
-    display: flex;
-    gap: 0.5rem;
-  }
-  .btn-sm {
-    padding: 0.4rem 0.75rem;
-    font-size: 0.8rem;
-  }
-  .product-table {
-    width: 100%;
-    border-collapse: collapse;
-    background: var(--bg-card);
-    border: 1px solid var(--border);
-  }
-  th,
-  td {
-    text-align: left;
-    padding: 0.6rem 1rem;
-    border-bottom: 1px solid var(--border);
-  }
-  .row-actions {
-    display: flex;
-    gap: 0.25rem;
-    justify-content: flex-end;
-  }
-  .sr-only {
-    position: absolute;
-    width: 1px;
-    height: 1px;
-    overflow: hidden;
-    clip-path: inset(50%);
-  }
   .pager {
     display: flex;
     gap: 1rem;
     justify-content: center;
-    margin: 1rem 0;
+    padding: 0.9rem;
+    border-top: 1px solid var(--border);
     color: var(--text-muted);
   }
-  .form-title {
-    font-size: 1.4rem;
-    font-weight: 700;
-    margin: 2.5rem 0 1rem;
-  }
-  form {
-    display: flex;
-    flex-direction: column;
-    gap: 0.5rem;
-    max-width: 520px;
-  }
-  input:not([type='checkbox']),
-  textarea,
-  select {
-    padding: 0.75rem 1rem;
-    background: var(--bg-card);
-    border: 1px solid var(--border);
-    border-radius: var(--radius-sm);
+
+  .pager a {
     color: var(--text-primary);
-    font: inherit;
-  }
-  .check {
-    display: flex;
-    gap: 0.5rem;
-    align-items: center;
-  }
-  #form-error {
-    color: var(--danger);
-    min-height: 1.2em;
+    font-weight: 500;
   }
 </style>
