@@ -101,11 +101,11 @@ Edit `web/src/styles/global.css`:
 
 ## 5. Change Category Icons
 
-The `CategoryCard` component maps icon strings to SVG paths. Available icons:
+Log in as admin, open `/admin/categories`, edit a category and pick its icon. Available icons:
 
-`cpu`, `shirt`, `home`, `dumbbell`, `headphones`, `book`, `music`, `coffee`, `camera`, `heart`
+`cpu`, `shirt`, `home`, `dumbbell`, `headphones`, `book`, `music`, `coffee`, `camera`, `heart`, `star`, `gift`, `truck`, `zap`, `leaf`, `utensils`, `monitor`, `smartphone`, `package`
 
-To add a new icon, edit the `iconPaths` object in `web/src/components/CategoryCard.astro`.
+To add a new icon, add its SVG path to `iconMap` in `web/src/lib/icons.ts`. It then also appears in the admin panel.
 
 ## 6. Change the Favicon
 

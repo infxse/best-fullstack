@@ -31,7 +31,11 @@ cd web && npm run build
 
 | URL | What |
 |-----|------|
-| http://localhost:4321 | Astro frontend |
+| http://localhost:4321 | Landing page (Astro frontend) |
+| http://localhost:4321/login | Login |
+| http://localhost:4321/admin/products | Admin panel: products |
+| http://localhost:4321/admin/categories | Admin panel: categories |
+| http://localhost:4321/admin/images | Admin panel: product images |
 | http://localhost:5000/api/health | API health check |
 | http://localhost:5000/api/products | Products JSON |
 | http://localhost:5000/api/categories | Categories JSON |
