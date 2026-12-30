@@ -3,7 +3,7 @@ using api.Services;
 
 namespace api.Tests;
 
-public class CartTests : IDisposable
+public sealed class CartTests : IDisposable
 {
     private readonly ShopFactory _shop = new();
     private readonly HttpClient _client;

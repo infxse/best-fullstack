@@ -14,6 +14,7 @@ trim_trailing_whitespace = false
 indent_size = 4
 csharp_style_namespace_declarations = file_scoped:warning
 dotnet_diagnostic.IDE0005.severity = warning
+dotnet_diagnostic.CA1848.severity = none
 dotnet_naming_rule.constants_pascal.symbols = constants
 dotnet_naming_rule.constants_pascal.style = pascal
 dotnet_naming_rule.constants_pascal.severity = warning
@@ -32,3 +33,6 @@ dotnet_naming_rule.static_readonly_pascal.style = pascal
 dotnet_naming_rule.static_readonly_pascal.severity = warning
 dotnet_naming_symbols.static_readonly.applicable_kinds = field
 dotnet_naming_symbols.static_readonly.required_modifiers = static, readonly
+
+[tests/**.cs]
+dotnet_diagnostic.CA1707.severity = none

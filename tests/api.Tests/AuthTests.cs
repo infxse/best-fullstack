@@ -8,7 +8,7 @@ using Microsoft.Extensions.DependencyInjection;
 
 namespace api.Tests;
 
-public class AuthTests : IDisposable
+public sealed class AuthTests : IDisposable
 {
     private const string Password = "a long test password";
     private readonly ShopFactory _shop = new();
