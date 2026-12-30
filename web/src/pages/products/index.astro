@@ -18,7 +18,7 @@ let categories: Category[] = [];
 
 try {
   [result, categories] = await Promise.all([getProducts(params), getCategories()]);
-} catch (e) {
+} catch {
   // API not available during build
 }
 

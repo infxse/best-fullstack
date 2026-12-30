@@ -21,7 +21,7 @@ try {
   products = featured;
   categories = cats;
   trendingProducts = trending.items;
-} catch (e) {
+} catch {
   // API not available during build
 }
 ---
@@ -169,7 +169,9 @@ try {
     let slugs: string[] = [];
     try {
       slugs = JSON.parse(localStorage.getItem('recentlyViewed') || '[]');
-    } catch {}
+    } catch {
+      // Unreadable history: show no recently viewed products.
+    }
     const found = await Promise.all(
       slugs.slice(0, 4).map(async (slug): Promise<Product | null> => {
         const res = await fetch(`/api/products/${encodeURIComponent(slug)}`).catch(() => null);

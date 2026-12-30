@@ -29,7 +29,9 @@ const { title = `${shop.name} — Premium Shop`, description = shop.description 
         try {
           const theme = localStorage.getItem('theme');
           if (theme) document.documentElement.dataset.theme = theme;
-        } catch {}
+        } catch {
+          // Storage can be blocked; keep the default theme.
+        }
       }
       applyTheme();
       document.addEventListener('astro:after-swap', applyTheme);
