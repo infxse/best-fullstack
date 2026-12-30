@@ -33,9 +33,12 @@ check-api:
     dotnet build tests/api.Tests -warnaserror
     dotnet test tests/api.Tests --no-build
 
-check-web:
+lint-web:
     cd web && npm run format:check
     cd web && npm run check
+    cd web && npm run lint
+
+check-web: lint-web
     cd web && npm test
     cd web && npm run build
 
@@ -81,6 +84,7 @@ help:
     @printf "  {{GREEN}}%-12s{{NORMAL}} {{YELLOW}}%s{{NORMAL}}\n" "check" "Run all quality checks and tests"
     @printf "  {{GREEN}}%-12s{{NORMAL}} {{YELLOW}}%s{{NORMAL}}\n" "check-api" "Run API quality checks and tests"
     @printf "  {{GREEN}}%-12s{{NORMAL}} {{YELLOW}}%s{{NORMAL}}\n" "check-web" "Run web quality checks and tests"
+    @printf "  {{GREEN}}%-12s{{NORMAL}} {{YELLOW}}%s{{NORMAL}}\n" "lint-web" "Run web formatting, type and lint checks"
     @printf "  {{GREEN}}%-12s{{NORMAL}} {{YELLOW}}%s{{NORMAL}}\n" "check-e2e" "Run end-to-end browser tests"
     @printf "  {{GREEN}}%-12s{{NORMAL}} {{YELLOW}}%s{{NORMAL}}\n" "format" "Fix formatting issues"
     @printf "  {{GREEN}}%-12s{{NORMAL}} {{YELLOW}}%s{{NORMAL}}\n" "build-api" "Build API project"

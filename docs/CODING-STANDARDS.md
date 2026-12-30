@@ -9,6 +9,7 @@ Run `just check` before every push. CI runs the same recipes. `just format` fixe
 | xUnit | API behaviour | `tests/api.Tests` |
 | Prettier | Astro, TypeScript and CSS layout | `web/.prettierrc.json` |
 | `astro check` | Types in `.astro` and `.ts` files | `web/tsconfig.json` |
+| ESLint | Unused variables, empty `catch` blocks and similar mistakes in `.astro` and `.ts` files | `web/eslint.config.mjs` |
 | `node --test` | Frontend helpers | `web/tests` |
 
 The tools decide about layout. The rules below cover what they cannot check.
