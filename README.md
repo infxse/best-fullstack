@@ -67,6 +67,7 @@ Or manage everything at runtime via the API — no code changes needed.
 - Full category CRUD
 - Image management: upload files, set URLs, or drop into folder
 - Admin product manager at `/admin/products` (create, edit, delete)
+- Admin category manager at `/admin/categories` (create, edit, delete, pick an icon)
 - Admin image dashboard at `/admin/images`
 - Cart with session-based persistence
 
@@ -91,7 +92,15 @@ cd ../api && ASPNETCORE_URLS="http://localhost:5000" dotnet run &
 cd ../web && npm run dev
 ```
 
-Open [http://localhost:4321](http://localhost:4321)
+| Page | Address |
+|------|---------|
+| Landing page | <http://localhost:4321/> |
+| Login | <http://localhost:4321/login> |
+| Admin panel | <http://localhost:4321/admin/products>, [`/admin/categories`](http://localhost:4321/admin/categories), [`/admin/images`](http://localhost:4321/admin/images) |
+| API | <http://localhost:5000/api/health> |
+
+The admin panel needs an [admin account](#accounts-and-admin). To use a name such as `volt.localhost` instead of
+`localhost`, see [docs/LOCAL-HOSTS.md](docs/LOCAL-HOSTS.md).
 
 ## Accounts and admin
 
@@ -221,6 +230,7 @@ best-fullstack/
 │   ├── CODING-STANDARDS.md     # Code style and quality checks
 │   ├── CUSTOMIZATION.md        # Full customization guide
 │   ├── AI-TICKETS.md           # AI ticket workflow
+│   ├── LOCAL-HOSTS.md          # Local addresses and the hosts file
 │   ├── guides/                 # Concept guides (0-7)
 │   └── exercises/              # Hands-on exercises (0-7)
 ├── justfile                    # Dev commands
