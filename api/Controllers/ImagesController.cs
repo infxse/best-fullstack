@@ -134,7 +134,7 @@ public class ImagesController : ControllerBase
             p.Slug,
             p.ImageUrl,
             HasImage = existingFiles.Contains(Path.GetFileName(p.ImageUrl))
-                       || (p.ImageUrl.StartsWith("http://") || p.ImageUrl.StartsWith("https://"))
+                       || (p.ImageUrl.StartsWith("http://", StringComparison.Ordinal) || p.ImageUrl.StartsWith("https://", StringComparison.Ordinal))
         });
 
         return Ok(result);

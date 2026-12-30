@@ -3,7 +3,7 @@ using api.Dtos;
 
 namespace api.Tests;
 
-public class CatalogTests : IDisposable
+public sealed class CatalogTests : IDisposable
 {
     private readonly ShopFactory _shop = new();
     private readonly HttpClient _client;

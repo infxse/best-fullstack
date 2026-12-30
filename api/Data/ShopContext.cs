@@ -13,26 +13,26 @@ public class ShopContext : IdentityDbContext<IdentityUser>
     public DbSet<Category> Categories => Set<Category>();
     public DbSet<Review> Reviews => Set<Review>();
 
-    protected override void OnModelCreating(ModelBuilder modelBuilder)
+    protected override void OnModelCreating(ModelBuilder builder)
     {
-        base.OnModelCreating(modelBuilder);
+        base.OnModelCreating(builder);
 
-        modelBuilder.Entity<Product>()
+        builder.Entity<Product>()
             .Property(p => p.Price)
             .HasColumnType("decimal(18,2)");
 
-        modelBuilder.Entity<Product>()
+        builder.Entity<Product>()
             .Property(p => p.CompareAtPrice)
             .HasColumnType("decimal(18,2)");
 
-        modelBuilder.Entity<Product>()
+        builder.Entity<Product>()
             .HasIndex(p => p.Slug)
             .IsUnique();
 
-        modelBuilder.Entity<Category>()
+        builder.Entity<Category>()
             .HasIndex(c => c.Slug)
             .IsUnique();
 
-        SeedData.Seed(modelBuilder);
+        SeedData.Seed(builder);
     }
 }

@@ -27,10 +27,12 @@ test:
 # Run every quality check and test
 check: check-api check-web check-e2e
 
-check-api:
+lint-api:
     dotnet format api --verify-no-changes
     dotnet format tests/api.Tests --verify-no-changes
     dotnet build tests/api.Tests -warnaserror
+
+check-api: lint-api
     dotnet test tests/api.Tests --no-build
 
 check-web:
@@ -79,6 +81,7 @@ help:
     @printf "  {{GREEN}}%-12s{{NORMAL}} {{YELLOW}}%s{{NORMAL}}\n" "dev-web" "Start Astro dev server"
     @printf "  {{GREEN}}%-12s{{NORMAL}} {{YELLOW}}%s{{NORMAL}}\n" "test" "Run all tests"
     @printf "  {{GREEN}}%-12s{{NORMAL}} {{YELLOW}}%s{{NORMAL}}\n" "check" "Run all quality checks and tests"
+    @printf "  {{GREEN}}%-12s{{NORMAL}} {{YELLOW}}%s{{NORMAL}}\n" "lint-api" "Run API format and analyzer checks"
     @printf "  {{GREEN}}%-12s{{NORMAL}} {{YELLOW}}%s{{NORMAL}}\n" "check-api" "Run API quality checks and tests"
     @printf "  {{GREEN}}%-12s{{NORMAL}} {{YELLOW}}%s{{NORMAL}}\n" "check-web" "Run web quality checks and tests"
     @printf "  {{GREEN}}%-12s{{NORMAL}} {{YELLOW}}%s{{NORMAL}}\n" "check-e2e" "Run end-to-end browser tests"
