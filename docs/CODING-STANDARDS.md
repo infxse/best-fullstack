@@ -6,6 +6,7 @@ Run `just check` before every push. CI runs the same recipes. `just format` fixe
 |------|--------|--------|
 | `dotnet format` | C# layout, naming, unused usings | `.editorconfig` |
 | `dotnet build -warnaserror` | Compiler warnings, nullability | `*.csproj` |
+| .NET analyzers (`AnalysisMode` Recommended) | Likely bugs, such as culture dependent comparisons | `Directory.Build.props`, `.editorconfig` |
 | xUnit | API behaviour | `tests/api.Tests` |
 | Prettier | Astro, TypeScript and CSS layout | `web/.prettierrc.json` |
 | `astro check` | Types in `.astro` and `.ts` files | `web/tsconfig.json` |
