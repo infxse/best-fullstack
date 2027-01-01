@@ -50,6 +50,10 @@
           {
             "context": "check-module-web",
             "integration_id": 15368
+          },
+          {
+            "context": "check-e2e",
+            "integration_id": 15368
           }
         ]
       }
